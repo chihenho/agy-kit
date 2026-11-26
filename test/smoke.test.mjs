@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { collectUsageStats, formatSummaryText } from "../src/dashboard/collector.mjs";
+import { renderDashboardHtml } from "../src/dashboard/render-html.mjs";
+import { loadKitConfig, resolveSelectedModules } from "../src/registry.mjs";
+
+const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+
+test("registry resolves profiles, aliases, and deterministic install order", () => {
+  const cfg = loadKitConfig();
+  assert.deepEqual(
+    resolveSelectedModules({ profile: "minimal", kitConfig: cfg }),
+    ["skill-router", "tokless"]
+  );
+  assert.deepEqual(
+    resolveSelectedModules({ profile: "standard", kitConfig: cfg }),
+    ["skill-router", "tokless", "ui-zh-capsule", "usage-dashboard"]
+  );
+  // tokless before skill-router in input still orders skill-router first
+  assert.deepEqual(
+    resolveSelectedModules({ modulesCsv: "dashboard,tokless,router,ui", kitConfig: cfg }),
+    ["skill-router", "tokless", "ui-zh-capsule", "usage-dashboard"]
+  );
+  assert.throws(() => resolveSelectedModules({ modulesCsv: "non-existent", kitConfig: cfg }));
+});
+
+test("dashboard collector aggregates multi-day transcripts and renderDashboardHtml stays self-contained", () => {
+  const root = mkdtempSync(join(tmpdir(), "agy-kit-dash-"));
+  try {
+    const conv1 = join(root, "11111111-aaaa-bbbb-cccc-1234567890ab", ".system_generated", "logs");
+    const conv2 = join(root, "22222222-aaaa-bbbb-cccc-1234567890ab", ".system_generated", "logs");
+    mkdirSync(conv1, { recursive: true });
+    mkdirSync(conv2, { recursive: true });
+
+    const now = new Date("2026-11-27T10:00:00Z");
+    const yesterday = new Date("2026-11-26T09:00:00Z");
+
+    writeFileSync(
+      join(conv1, "transcript.jsonl"),
+      [
+        JSON.stringify({
+          step_index: 1,
+          created_at: yesterday.toISOString(),
+          model: "gemini-4-neon-xhigh",
+          input_tokens: 10000,
+          cache_read_tokens: 30000,
+          output_tokens: 1200,
+          thinking: "reasoning",
+          tool_calls: [{ name: "read_file" }],
+        }),
+        JSON.stringify({
+          step_index: 2,
+          created_at: now.toISOString(),
+          model: "gemini-4-neon-xhigh",
+          input_tokens: 2000,
+          cache_read_tokens: 38000,
+          output_tokens: 800,
+        }),
+        "{broken json line should be skipped",
+      ].join("\n"),
+      "utf8"
+    );
+
+    writeFileSync(
+      join(conv2, "transcript.jsonl"),
+      JSON.stringify({
+        step_index: 1,
+        created_at: now.toISOString(),
+        model: "claude-opus-5-5-high",
+        input_tokens: 5000,
+        cache_read_tokens: 15000,
+        output_tokens: 1000,
+      }),
+      "utf8"
+    );
+
+    const report = collectUsageStats({ brainDir: root, days: 30, now });
+    assert.equal(report.summary.conversationsActive, 2);
+    assert.equal(report.summary.totalTurns, 3);
+    assert.equal(report.summary.totalInput, 17000);
+    assert.equal(report.summary.totalCacheRead, 83000);
+    assert.equal(report.summary.totalOutput, 3000);
+    assert.equal(report.summary.totalTokens, 103000);
+    assert.equal(report.summary.cacheHitRate, 83);
+    assert.equal(report.summary.peakContext, 40000);
+    assert.equal(report.models.length, 2);
+    assert.equal(report.topConversations[0].shortId, "11111111");
+
+    const text = formatSummaryText(report, "zh");
+    assert.ok(text.includes("缓存命中率: 83%"));
+
+    const html = renderDashboardHtml(report, "zh");
+    assert.ok(html.includes("Antigravity"));
+    assert.equal(html.includes("https://cdn"), false);
+    assert.equal(html.includes("unpkg.com"), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("ui-zh-capsule user overlay files exist and contain no personal info", () => {
+  const userDir = join(REPO_ROOT, "modules", "ui-zh-capsule", "user");
+  for (const f of ["config.json", "custom.css", "custom.js", "i18n.override.json"]) {
+    const p = join(userDir, f);
+    assert.ok(existsSync(p), `Missing ${f}`);
+    const content = readFileSync(p, "utf8");
+    assert.equal(/C:\\Users|192\.168|\\chihe\\/i.test(content), false);
+  }
+  JSON.parse(readFileSync(join(userDir, "config.json"), "utf8"));
+  JSON.parse(readFileSync(join(userDir, "i18n.override.json"), "utf8"));
+});
+
+test("CLI --help, list, and install --dry-run work cleanly", () => {
+  const bin = join(REPO_ROOT, "bin", "agy-kit.mjs");
+  const helpRes = spawnSync("node", [bin, "--help"], { encoding: "utf8" });
+  assert.equal(helpRes.status, 0);
+  assert.ok(helpRes.stdout.includes("agy-kit install"));
+
+  const listRes = spawnSync("node", [bin, "list"], { encoding: "utf8" });
+  assert.equal(listRes.status, 0);
+  assert.ok(listRes.stdout.includes("usage-dashboard"));
+
+  const dryRes = spawnSync("node", [bin, "install", "--profile", "full", "--dry-run"], {
+    encoding: "utf8",
+  });
+  assert.equal(dryRes.status, 0);
+  assert.ok(dryRes.stdout.includes("[dry-run]"));
+});

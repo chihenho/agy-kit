@@ -1,0 +1,65 @@
+{
+  "version": "0.1.0",
+  "profiles": {
+    "minimal": ["skill-router", "tokless"],
+    "standard": ["skill-router", "tokless", "ui-zh-capsule", "usage-dashboard"],
+    "full": ["skill-router", "tokless", "pstack", "ui-zh-capsule", "usage-dashboard"]
+  },
+  "modules": [
+    {
+      "id": "skill-router",
+      "name": "Skill Router",
+      "nameZh": "智能技能路由 (agy-skill-router)",
+      "category": "routing",
+      "description": "Low-context PreInvocation skill router, 0-token UI hints, staleness audit, and 3-tool MCP.",
+      "descriptionZh": "低上下文技能路由、0-token UI 推荐、过时体检与极简 3 工具 MCP。",
+      "upstream": "https://github.com/chihenho/agy-skill-router",
+      "license": "MIT",
+      "defaultSelected": true
+    },
+    {
+      "id": "tokless",
+      "name": "Tokless Skills",
+      "nameZh": "省 Token 技能包 (agy-tokless-skills)",
+      "category": "skills",
+      "description": "AST code-skeleton and token-audit skills installed into ~/.gemini/skill-vault.",
+      "descriptionZh": "AST 代码骨架抽取与上下文审计技能，默认安装到 skill-vault（0 常驻开销）。",
+      "upstream": "https://github.com/chihenho/agy-tokless-skills",
+      "license": "MIT",
+      "defaultSelected": true
+    },
+    {
+      "id": "pstack",
+      "name": "pstack Engineering Workflows",
+      "nameZh": "pstack 严谨工程工作流 (pstack-antigravity)",
+      "category": "workflows",
+      "description": "Adapted cursor/plugins pstack (poteto-mode, 22 playbooks, 24 principles) with EN/ZH descriptions.",
+      "descriptionZh": "适配 Antigravity 的 poteto-mode、22 套研发剧本与 24 条工程原则，支持中英文描述。",
+      "upstream": "https://github.com/chihenho/pstack-antigravity",
+      "license": "MIT",
+      "defaultSelected": false
+    },
+    {
+      "id": "ui-zh-capsule",
+      "name": "Native Chinese UI & Metrics Capsule",
+      "nameZh": "原生外观汉化 + 实时指标胶囊",
+      "category": "ui",
+      "description": "Non-invasive Chinese UI localization (incl. slash fuzzy menu) + live tok/s & context capsule while keeping native light/dark theme.",
+      "descriptionZh": "保留 Antigravity 原生明暗主题，仅启用 1860+ 词条汉化（含 / 模糊搜索）与底部实时速率/上下文胶囊。",
+      "upstream": "https://github.com/Anarcadia/chuanban-antigravity-theme-patch",
+      "license": "MIT",
+      "defaultSelected": true
+    },
+    {
+      "id": "usage-dashboard",
+      "name": "Read-Only Usage Dashboard",
+      "nameZh": "只读 Token 用量与热力图看板",
+      "category": "analytics",
+      "description": "Zero-patch local transcript.jsonl analyzer generating an interactive HTML dashboard (5-level heatmap, model breakdown, cache hit rate, est. API cost).",
+      "descriptionZh": "纯只读扫描本地会话日志，生成交互式 HTML 看板（5 档活跃热力图、模型分布、缓存命中率与 API 费用估算）。",
+      "upstream": "Inspired by elviscjn-cjn/antigravity-context-viewer",
+      "license": "MIT",
+      "defaultSelected": true
+    }
+  ]
+}

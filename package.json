@@ -1,0 +1,46 @@
+{
+  "name": "agy-kit",
+  "version": "0.1.0",
+  "description": "Modular Antigravity starter kit: low-context skill router, token-saving skills, pstack engineering workflows, native-theme Chinese UI & metrics capsule, and read-only usage dashboard.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "author": "chihenho",
+  "homepage": "https://github.com/chihenho/agy-kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chihenho/agy-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chihenho/agy-kit/issues"
+  },
+  "keywords": [
+    "antigravity",
+    "agent-skills",
+    "skill-router",
+    "mcp",
+    "token-usage",
+    "localization",
+    "pstack"
+  ],
+  "bin": {
+    "agy-kit": "./bin/agy-kit.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "modules/",
+    "kit.config.json",
+    "README.md",
+    "README.zh-CN.md",
+    "INSTALL_FOR_AGENTS.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "test": "node --test test/smoke.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

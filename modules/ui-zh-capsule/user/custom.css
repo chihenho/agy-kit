@@ -1,0 +1,36 @@
+/* ============================================================================
+ * user/custom.css — 仅保留「上下文对话信息胶囊 + 悬停遥测详情卡」的原生明暗主题适配
+ * 配合 user/custom.js 剥离 Part I~III 暖纸主题后，确保胶囊与详情卡融合 Antigravity 原生界面。
+ * ============================================================================ */
+
+:is(#ag-live-metrics-pill, .ag-live-metrics-pill),
+:is(#ag-live-metrics-pill, .ag-live-metrics-pill) :is(#ag-live-metrics-text, .ag-live-metrics-text),
+#ag-live-metrics-tooltip,
+#ag-live-metrics-tooltip .ag-tt-warn-cmd {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace) !important;
+}
+
+#ag-live-metrics-tooltip .ag-tt-warn-val,
+#ag-live-metrics-tooltip .ag-tt-copy-btn {
+  font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei UI', sans-serif) !important;
+}
+
+:is(html:not([data-ag-theme-mode="dark"]) body:not(.dark)) #ag-live-metrics-tooltip {
+  background-color: var(--card, #FFFFFF) !important;
+  border-color: var(--card-border, var(--border, rgba(0, 0, 0, 0.14))) !important;
+  color: var(--foreground, #18181B) !important;
+}
+
+:is(html[data-ag-theme-mode="dark"] body, body.dark) #ag-live-metrics-tooltip {
+  background-color: var(--onyx-raised, var(--card, #18181E)) !important;
+  border-color: var(--card-border, var(--border, rgba(255, 255, 255, 0.14))) !important;
+}
+
+/* 快捷指令 (/) 与提及菜单模糊筛选高亮时的描述文本中文无损覆盖（不破坏 React 子节点树） */
+[data-testid="menu-option-description"][data-ag-desc-zh] > * {
+  display: none !important;
+}
+
+[data-testid="menu-option-description"][data-ag-desc-zh]::before {
+  content: attr(data-ag-desc-zh);
+}
