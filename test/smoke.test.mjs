@@ -111,8 +111,17 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
     const content = readFileSync(p, "utf8");
     assert.equal(/C:\\Users|192\.168|\\chihe\\/i.test(content), false);
   }
-  JSON.parse(readFileSync(join(userDir, "config.json"), "utf8"));
+  const cfg = JSON.parse(readFileSync(join(userDir, "config.json"), "utf8"));
+  assert.equal(cfg.preset, "native");
+  assert.equal(cfg.modules?.tokenAnalytics, true);
   JSON.parse(readFileSync(join(userDir, "i18n.override.json"), "utf8"));
+
+  const customJsPath = join(userDir, "custom.js");
+  const customJs = readFileSync(customJsPath, "utf8");
+  assert.ok(customJs.includes("ag-kit-top-capsule"));
+  assert.ok(customJs.includes("__AGY_KIT_DASHBOARD_URL__"));
+  const syntaxRes = spawnSync(process.execPath, ["--check", customJsPath], { encoding: "utf8" });
+  assert.equal(syntaxRes.status, 0, syntaxRes.stderr);
 });
 
 test("CLI --help, list, and install --dry-run work cleanly", () => {

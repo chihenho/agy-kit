@@ -1,12 +1,15 @@
 {
   "enabled": true,
   "channel": "auto",
-  "preset": "high-contrast",
+  "preset": "native",
   "darkPreset": "onyx",
+  "installedLocale": "zh-CN",
   "contextLimit": 256000,
   "modules": {
     "i18n": true,
     "metrics": true,
+    "tokenAnalytics": true,
+    "contextMenu": true,
     "composerWaxSeal": false,
     "deadlockHealer": true,
     "coldBootHealer": true,

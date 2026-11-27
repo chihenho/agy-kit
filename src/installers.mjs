@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { runDashboard } from "./dashboard/run-dashboard.mjs";
 import { getKitRoot } from "./registry.mjs";
 
@@ -114,20 +115,26 @@ function installUiZhCapsule(opts, paths) {
       `agy-kit-${new Date().toISOString().replace(/[:.]/g, "-")}`
     );
 
+    const dashboardFileUrl = pathToFileURL(paths.dashboardHtml).href;
+
     for (const file of filesToCopy) {
       const destFile = join(destUserDir, file);
       const srcFile = join(srcUserDir, file);
       if (!existsSync(srcFile)) continue;
 
+      let nextContent = readFileSync(srcFile, "utf8");
+      if (file === "custom.js") {
+        nextContent = nextContent.replace(/__AGY_KIT_DASHBOARD_URL__/g, dashboardFileUrl);
+      }
+
       if (existsSync(destFile)) {
         const prev = readFileSync(destFile, "utf8");
-        const next = readFileSync(srcFile, "utf8");
-        if (prev !== next) {
+        if (prev !== nextContent) {
           mkdirSync(backupDir, { recursive: true });
           cpSync(destFile, join(backupDir, file));
         }
       }
-      cpSync(srcFile, destFile);
+      writeFileSync(destFile, nextContent, "utf8");
     }
   }
 
