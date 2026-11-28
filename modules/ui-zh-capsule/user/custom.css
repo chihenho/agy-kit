@@ -1,7 +1,7 @@
 /* ============================================================================
  * user/custom.css — 1) 快捷指令模糊搜索中文无损覆盖  2) 外观「98」按钮样式  3) Win98 经典主题（仅 Windows）
  * Windows 像素字体与原生渲染策略：
- *   - Windows: WenQuanYi Bitmap Song 14px / 12px（文泉驿点阵宋体，自动安装，SimSun / NSimSun 兜底）
+ *   - Windows: WenQuanYi Bitmap Song 12px-16px（文泉驿点阵宋体，默认 13×13，设置->外观可实时切换，SimSun / NSimSun 兜底）
  *   - macOS  : 保持 Antigravity 纯净原生外观与系统字体
  * ============================================================================ */
 
@@ -34,6 +34,65 @@ button[data-ag-kit-win98-btn="1"][aria-pressed="true"] {
   box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #FFFFFF !important;
 }
 
+html:not([data-ag-kit-theme="win98"]) [data-ag-kit-wqy-row="1"] {
+  display: none !important;
+}
+
+[data-ag-kit-wqy-row="1"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0 4px;
+  margin-top: 6px;
+  border-top: 1px solid #ACA899;
+}
+
+[data-ag-kit-wqy-label="1"] {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--win98-ink, #000000);
+}
+
+[data-ag-kit-wqy-sub="1"] {
+  font-size: 11px;
+  color: var(--win98-muted, #5A5750);
+  margin-top: 2px;
+}
+
+[data-ag-kit-wqy-group="1"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+button[data-ag-kit-wqy-btn] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 7px;
+  font-family: var(--win98-font-ui, 'Tahoma', sans-serif) !important;
+  font-size: 12px !important;
+  line-height: 1;
+  background-color: var(--win98-face-btn, #DCD8D0) !important;
+  color: var(--win98-ink, #000000) !important;
+  border: 1px solid #8E8B83 !important;
+  box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #808080 !important;
+  cursor: pointer;
+}
+
+button[data-ag-kit-wqy-btn]:hover {
+  background-color: var(--win98-face-hi, #E8E5DE) !important;
+}
+
+button[data-ag-kit-wqy-btn][aria-pressed="true"] {
+  background-color: #0A246A !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #FFFFFF !important;
+}
+
 /* --- 1c. Always-on: 非 Win98 (Native 原生浅/深) 悬停遥测详情卡自适应 --- */
 html:not([data-ag-kit-theme="win98"]):not([data-ag-theme-mode="dark"]) body:not(.dark) #ag-live-metrics-tooltip {
   background-color: var(--card, #FFFFFF) !important;
@@ -51,9 +110,9 @@ html:not([data-ag-kit-theme="win98"]) body.dark #ag-live-metrics-tooltip {
  * 2. Classic Win98-Flavor Workstation Theme (html[data-ag-kit-theme="win98"])
  * ============================================================================ */
 html[data-ag-kit-theme="win98"] {
-  --win98-font-ui: 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
-  --win98-font-prose: 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'SimSun', 'NSimSun', 'Tahoma', monospace;
-  --win98-font-mono: 'Consolas', 'Lucida Console', 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'NSimSun', 'SimSun', monospace;
+  --win98-font-ui: 'WenQuanYi Bitmap Song 13px', '文泉驿点阵宋体13px', 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
+  --win98-font-prose: 'WenQuanYi Bitmap Song 13px', '文泉驿点阵宋体13px', 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'SimSun', 'NSimSun', 'Tahoma', monospace;
+  --win98-font-mono: 'Consolas', 'Lucida Console', 'WenQuanYi Bitmap Song 13px', '文泉驿点阵宋体13px', 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'NSimSun', 'SimSun', monospace;
 
   --win98-face: #D4D0C8;
   --win98-face-btn: #DCD8D0;
@@ -74,6 +133,36 @@ html[data-ag-kit-theme="win98"] {
   --win98-raised-sm: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #808080;
   --win98-sunken-sm: inset 1px 1px 0 #808080, inset -1px -1px 0 #FFFFFF;
   --win98-window: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040, inset 2px 2px 0 #E6E3DC, inset -2px -2px 0 #8E8B83;
+}
+
+html[data-ag-kit-theme="win98"][data-ag-kit-wqy-size="12"] {
+  --win98-font-ui: 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
+  --win98-font-prose: 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'SimSun', 'NSimSun', 'Tahoma', monospace;
+  --win98-font-mono: 'Consolas', 'Lucida Console', 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'NSimSun', 'SimSun', monospace;
+}
+
+html[data-ag-kit-theme="win98"][data-ag-kit-wqy-size="13"] {
+  --win98-font-ui: 'WenQuanYi Bitmap Song 13px', '文泉驿点阵宋体13px', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
+  --win98-font-prose: 'WenQuanYi Bitmap Song 13px', '文泉驿点阵宋体13px', 'SimSun', 'NSimSun', 'Tahoma', monospace;
+  --win98-font-mono: 'Consolas', 'Lucida Console', 'WenQuanYi Bitmap Song 13px', '文泉驿点阵宋体13px', 'NSimSun', 'SimSun', monospace;
+}
+
+html[data-ag-kit-theme="win98"][data-ag-kit-wqy-size="14"] {
+  --win98-font-ui: 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
+  --win98-font-prose: 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'SimSun', 'NSimSun', 'Tahoma', monospace;
+  --win98-font-mono: 'Consolas', 'Lucida Console', 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'NSimSun', 'SimSun', monospace;
+}
+
+html[data-ag-kit-theme="win98"][data-ag-kit-wqy-size="15"] {
+  --win98-font-ui: 'WenQuanYi Bitmap Song 15px', '文泉驿点阵宋体15px', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
+  --win98-font-prose: 'WenQuanYi Bitmap Song 15px', '文泉驿点阵宋体15px', 'SimSun', 'NSimSun', 'Tahoma', monospace;
+  --win98-font-mono: 'Consolas', 'Lucida Console', 'WenQuanYi Bitmap Song 15px', '文泉驿点阵宋体15px', 'NSimSun', 'SimSun', monospace;
+}
+
+html[data-ag-kit-theme="win98"][data-ag-kit-wqy-size="16"] {
+  --win98-font-ui: 'WenQuanYi Bitmap Song 16px', '文泉驿点阵宋体16px', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
+  --win98-font-prose: 'WenQuanYi Bitmap Song 16px', '文泉驿点阵宋体16px', 'SimSun', 'NSimSun', 'Tahoma', monospace;
+  --win98-font-mono: 'Consolas', 'Lucida Console', 'WenQuanYi Bitmap Song 16px', '文泉驿点阵宋体16px', 'NSimSun', 'SimSun', monospace;
 }
 
 html[data-ag-kit-theme="win98"],

@@ -12,8 +12,14 @@
   );
 
   const KIT_THEME_STORAGE_KEY = 'ag-kit-theme';
+  const KIT_WQY_SIZE_STORAGE_KEY = 'ag-kit-wqy-size';
+  const KIT_WQY_SIZES = ['12', '13', '14', '15', '16'];
+  const KIT_WQY_DEFAULT_SIZE = '13';
   const KIT_CUSTOM_STYLE_ID = 'ag-kit-custom-style';
   const WIN98_BTN_ATTR = 'data-ag-kit-win98-btn';
+  const WQY_SIZE_ATTR = 'data-ag-kit-wqy-size';
+  const WQY_ROW_ATTR = 'data-ag-kit-wqy-row';
+  const WQY_BTN_ATTR = 'data-ag-kit-wqy-btn';
   const hasV6Widgets = () => !!document.getElementById('ag-ui-widgets');
 
   function detectOsName() {
@@ -285,16 +291,27 @@
         Storage.prototype.removeItem.call(localStorage, KIT_THEME_STORAGE_KEY);
       } catch (e) {}
       document.querySelectorAll(`button[${WIN98_BTN_ATTR}="1"]`).forEach((b) => b.remove());
+      document.querySelectorAll(`[${WQY_ROW_ATTR}="1"]`).forEach((r) => r.remove());
     }
     if (effective === 'win98') {
       if (htmlEl.getAttribute('data-ag-kit-theme') !== 'win98') {
         htmlEl.setAttribute('data-ag-kit-theme', 'win98');
       }
-    } else if (htmlEl.hasAttribute('data-ag-kit-theme')) {
-      htmlEl.removeAttribute('data-ag-kit-theme');
+      const wqySize = getInitialWin98FontSize();
+      if (htmlEl.getAttribute(WQY_SIZE_ATTR) !== wqySize) {
+        htmlEl.setAttribute(WQY_SIZE_ATTR, wqySize);
+      }
+    } else {
+      if (htmlEl.hasAttribute('data-ag-kit-theme')) {
+        htmlEl.removeAttribute('data-ag-kit-theme');
+      }
+      if (htmlEl.hasAttribute(WQY_SIZE_ATTR)) {
+        htmlEl.removeAttribute(WQY_SIZE_ATTR);
+      }
     }
     syncDesktopSurfacesForKitTheme(effective);
     syncWin98ButtonState();
+    syncWin98FontSizeButtons();
     syncWin98Icons();
   }
 
@@ -539,6 +556,55 @@
     });
   }
 
+  function normalizeWin98FontSize(raw) {
+    const val = String(raw || '').trim();
+    return KIT_WQY_SIZES.includes(val) ? val : KIT_WQY_DEFAULT_SIZE;
+  }
+
+  function getInitialWin98FontSize() {
+    try {
+      return normalizeWin98FontSize(
+        Storage.prototype.getItem.call(localStorage, KIT_WQY_SIZE_STORAGE_KEY)
+      );
+    } catch (e) {
+      return KIT_WQY_DEFAULT_SIZE;
+    }
+  }
+
+  function syncWin98FontSizeButtons() {
+    const htmlEl = document.documentElement;
+    const isWin98 = htmlEl?.getAttribute('data-ag-kit-theme') === 'win98';
+    const active = normalizeWin98FontSize(
+      (isWin98 && htmlEl?.getAttribute(WQY_SIZE_ATTR)) || getInitialWin98FontSize()
+    );
+    document.querySelectorAll(`button[${WQY_BTN_ATTR}]`).forEach((btn) => {
+      const matched = btn.getAttribute(WQY_BTN_ATTR) === active;
+      btn.setAttribute('aria-pressed', String(matched));
+      if (matched) btn.setAttribute('data-pressed', '');
+      else btn.removeAttribute('data-pressed');
+    });
+  }
+
+  function applyWin98FontSize(size) {
+    const htmlEl = document.documentElement;
+    if (!htmlEl) return;
+    if (IS_WINDOWS && htmlEl.getAttribute('data-ag-kit-theme') === 'win98') {
+      htmlEl.setAttribute(WQY_SIZE_ATTR, normalizeWin98FontSize(size));
+    } else {
+      htmlEl.removeAttribute(WQY_SIZE_ATTR);
+    }
+    syncWin98FontSizeButtons();
+  }
+
+  function setWin98FontSize(size) {
+    const next = normalizeWin98FontSize(size);
+    try {
+      Storage.prototype.setItem.call(localStorage, KIT_WQY_SIZE_STORAGE_KEY, next);
+    } catch (e) {}
+    applyWin98FontSize(next);
+  }
+  window.__ag_kit_set_wqy_size = setWin98FontSize;
+
   function setKitTheme(theme) {
     if (!IS_WINDOWS) {
       applyKitTheme('native');
@@ -576,6 +642,77 @@
     });
   }
 
+  function mountWin98FontSizeControl(group, isEn) {
+    const themeRow = group?.parentElement;
+    const parent = themeRow?.parentElement;
+    if (!parent || !themeRow) return;
+
+    const labelText = isEn ? 'Bitmap Font Size' : '点阵字号';
+    const subText = isEn
+      ? 'WenQuanYi Bitmap Song 12px–16px'
+      : '文泉驿点阵宋体 12×12 – 16×16';
+
+    let row = parent.querySelector(`[${WQY_ROW_ATTR}="1"]`);
+    if (!row) {
+      row = document.createElement('div');
+      row.setAttribute(WQY_ROW_ATTR, '1');
+
+      const left = document.createElement('div');
+      const labelEl = document.createElement('div');
+      labelEl.setAttribute('data-ag-kit-wqy-label', '1');
+      labelEl.textContent = labelText;
+      const subEl = document.createElement('div');
+      subEl.setAttribute('data-ag-kit-wqy-sub', '1');
+      subEl.textContent = subText;
+      left.appendChild(labelEl);
+      left.appendChild(subEl);
+
+      const btnGroup = document.createElement('div');
+      btnGroup.setAttribute('data-ag-kit-wqy-group', '1');
+      btnGroup.setAttribute('role', 'group');
+      btnGroup.setAttribute('aria-label', labelText);
+
+      for (const sz of KIT_WQY_SIZES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute(WQY_BTN_ATTR, sz);
+        btn.textContent = sz;
+        const tip = isEn
+          ? `WenQuanYi Bitmap Song ${sz}x${sz}`
+          : `文泉驿点阵宋体 ${sz}×${sz}`;
+        btn.title = tip;
+        btn.setAttribute('aria-label', tip);
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setWin98FontSize(sz);
+        });
+        btnGroup.appendChild(btn);
+      }
+
+      row.appendChild(left);
+      row.appendChild(btnGroup);
+      themeRow.insertAdjacentElement('afterend', row);
+    } else {
+      const labelEl = row.querySelector('[data-ag-kit-wqy-label="1"]');
+      const subEl = row.querySelector('[data-ag-kit-wqy-sub="1"]');
+      const btnGroup = row.querySelector('[data-ag-kit-wqy-group="1"]');
+      if (labelEl && labelEl.textContent !== labelText) labelEl.textContent = labelText;
+      if (subEl && subEl.textContent !== subText) subEl.textContent = subText;
+      if (btnGroup && btnGroup.getAttribute('aria-label') !== labelText) {
+        btnGroup.setAttribute('aria-label', labelText);
+      }
+      row.querySelectorAll(`button[${WQY_BTN_ATTR}]`).forEach((btn) => {
+        const sz = btn.getAttribute(WQY_BTN_ATTR);
+        const tip = isEn
+          ? `WenQuanYi Bitmap Song ${sz}x${sz}`
+          : `文泉驿点阵宋体 ${sz}×${sz}`;
+        if (btn.title !== tip) btn.title = tip;
+        if (btn.getAttribute('aria-label') !== tip) btn.setAttribute('aria-label', tip);
+      });
+    }
+  }
+
   function mountWin98AppearanceControl() {
     if (IS_SWARM_PLUGIN_FRAME || !document.body) return;
     stripExtraChuanbanThemeArtifacts();
@@ -599,6 +736,8 @@
       if (!IS_WINDOWS) {
         const staleBtn = group.querySelector(`button[${WIN98_BTN_ATTR}="1"]`);
         if (staleBtn) staleBtn.remove();
+        const staleRow = group.parentElement?.parentElement?.querySelector(`[${WQY_ROW_ATTR}="1"]`);
+        if (staleRow) staleRow.remove();
         continue;
       }
 
@@ -644,8 +783,10 @@
         win98Btn.title = labels.win98;
         win98Btn.setAttribute('aria-label', labels.win98);
       }
+      mountWin98FontSizeControl(group, isEn);
     }
     syncWin98ButtonState();
+    syncWin98FontSizeButtons();
   }
 
   // 6. 快捷指令 (/) 与提及菜单模糊搜索高亮态的描述中文无损同步
@@ -806,6 +947,10 @@
       clearWin98Icons();
       removeStaleAssets();
       document.querySelectorAll(`button[${WIN98_BTN_ATTR}="1"]`).forEach((b) => b.remove());
+      document.querySelectorAll(`[${WQY_ROW_ATTR}="1"]`).forEach((r) => r.remove());
+      if (document.documentElement) {
+        document.documentElement.removeAttribute(WQY_SIZE_ATTR);
+      }
       const mirror = document.getElementById(KIT_CUSTOM_STYLE_ID);
       if (mirror) mirror.remove();
     });

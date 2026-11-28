@@ -252,20 +252,14 @@ export function needsUiCoreUpgrade(repoDir, themePatchDir) {
   }
 }
 
-const WIN98_PIXEL_FONTS = [
-  {
-    file: "WenQuanYi.Bitmap.Song.14px.ttf",
-    title: "WenQuanYi Bitmap Song 14px (TrueType)",
-    url:
-      "https://github.com/AmusementClub/WenQuanYi-Bitmap-Song-TTF/releases/download/v1.0.0-RC1-Build1/WenQuanYi.Bitmap.Song.14px.ttf",
-  },
-  {
-    file: "WenQuanYi.Bitmap.Song.12px.ttf",
-    title: "WenQuanYi Bitmap Song 12px (TrueType)",
-    url:
-      "https://github.com/AmusementClub/WenQuanYi-Bitmap-Song-TTF/releases/download/v1.0.0-RC1-Build1/WenQuanYi.Bitmap.Song.12px.ttf",
-  },
-];
+const WIN98_PIXEL_FONT_ZIP_URL =
+  "https://github.com/AmusementClub/WenQuanYi-Bitmap-Song-TTF/releases/download/v1.0.0-RC1-Build1/Wenquanyi-Bitmap-Song-TTF.Batch.zip";
+
+const WIN98_PIXEL_FONTS = [12, 13, 14, 15, 16].map((sz) => ({
+  file: `WenQuanYi.Bitmap.Song.${sz}px.ttf`,
+  zipEntry: `WenQuanYi Bitmap Song ${sz}px.ttf`,
+  title: `WenQuanYi Bitmap Song ${sz}px (TrueType)`,
+}));
 
 function runPowerShellEncoded(script, timeout = 120000) {
   const encoded = Buffer.from(script, "utf16le").toString("base64");
@@ -279,7 +273,7 @@ function runPowerShellEncoded(script, timeout = 120000) {
 export function ensureWin98PixelFonts(dryRun = false) {
   if (process.platform !== "win32") return { skipped: true };
   if (dryRun) {
-    console.log("[dry-run] ensure Win98 bitmap fonts (WenQuanYi Bitmap Song 14px/12px)");
+    console.log("[dry-run] ensure Win98 bitmap fonts (WenQuanYi Bitmap Song 12px-16px)");
     return { dryRun: true };
   }
 
@@ -291,8 +285,8 @@ export function ensureWin98PixelFonts(dryRun = false) {
     mkdirSync(fontsDir, { recursive: true });
     const psSpecs = WIN98_PIXEL_FONTS.map((f) => ({
       file: f.file,
+      zipEntry: f.zipEntry,
       title: f.title,
-      url: f.url,
       destPath: join(fontsDir, f.file),
     }));
 
@@ -301,9 +295,11 @@ export function ensureWin98PixelFonts(dryRun = false) {
     }
 
     const specsJson = JSON.stringify(psSpecs);
+    const zipUrlEscaped = WIN98_PIXEL_FONT_ZIP_URL.replace(/'/g, "''");
     const psScript = `
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -314,38 +310,51 @@ public static class AgyKitFontApi {
   public static extern bool SendNotifyMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
 }
 "@
+$zipUrl = '${zipUrlEscaped}'
 $specs = '${specsJson.replace(/'/g, "''")}' | ConvertFrom-Json
 $sk = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts')
 $installed = @()
 $registered = 0
 try {
-  foreach ($s in $specs) {
-    if (-not (Test-Path -LiteralPath $s.destPath)) {
-      $tmpFile = Join-Path ([IO.Path]::GetTempPath()) ("agy-kit-font-" + [Guid]::NewGuid().ToString("N") + ".ttf")
-      try {
-        $downloaded = $false
-        $curlCmd = Get-Command curl.exe -ErrorAction SilentlyContinue
-        if ($null -ne $curlCmd) {
-          & $curlCmd.Source -fsSL --retry 2 --connect-timeout 20 --max-time 120 -A "agy-kit" -o $tmpFile $s.url 2>$null
-          if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $tmpFile) -and ((Get-Item -LiteralPath $tmpFile).Length -gt 0)) {
-            $downloaded = $true
-          }
+  $missingSpecs = @($specs | Where-Object { -not (Test-Path -LiteralPath $_.destPath) })
+  if ($missingSpecs.Count -gt 0) {
+    $tmpZip = Join-Path ([IO.Path]::GetTempPath()) ("agy-kit-wqy-" + [Guid]::NewGuid().ToString("N") + ".zip")
+    try {
+      $downloaded = $false
+      $curlCmd = Get-Command curl.exe -ErrorAction SilentlyContinue
+      if ($null -ne $curlCmd) {
+        & $curlCmd.Source -fsSL --retry 2 --connect-timeout 20 --max-time 120 -A "agy-kit" -o $tmpZip $zipUrl 2>$null
+        if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $tmpZip) -and ((Get-Item -LiteralPath $tmpZip).Length -gt 0)) {
+          $downloaded = $true
         }
-        if (-not $downloaded) {
-          $wc = New-Object System.Net.WebClient
-          try {
-            $wc.Headers.Add('User-Agent', 'agy-kit')
-            $wc.DownloadFile($s.url, $tmpFile)
-          } finally {
-            $wc.Dispose()
-          }
-        }
-        Move-Item -LiteralPath $tmpFile -Destination $s.destPath -Force
-        $installed += $s.file
-      } finally {
-        if (Test-Path -LiteralPath $tmpFile) { Remove-Item -LiteralPath $tmpFile -Force -ErrorAction SilentlyContinue }
       }
+      if (-not $downloaded) {
+        $wc = New-Object System.Net.WebClient
+        try {
+          $wc.Headers.Add('User-Agent', 'agy-kit')
+          $wc.DownloadFile($zipUrl, $tmpZip)
+        } finally {
+          $wc.Dispose()
+        }
+      }
+      $zip = [System.IO.Compression.ZipFile]::OpenRead($tmpZip)
+      try {
+        foreach ($s in $missingSpecs) {
+          $entry = $zip.Entries | Where-Object { ([IO.Path]::GetFileName($_.FullName)) -ieq $s.zipEntry } | Select-Object -First 1
+          if ($null -eq $entry) { throw "Entry not found in archive: $($s.zipEntry)" }
+          $inStream = $entry.Open()
+          $outStream = [IO.File]::Create($s.destPath)
+          try { $inStream.CopyTo($outStream) } finally { $outStream.Dispose(); $inStream.Dispose() }
+          $installed += $s.file
+        }
+      } finally {
+        $zip.Dispose()
+      }
+    } finally {
+      if (Test-Path -LiteralPath $tmpZip) { Remove-Item -LiteralPath $tmpZip -Force -ErrorAction SilentlyContinue }
     }
+  }
+  foreach ($s in $specs) {
     if ($null -ne $sk -and (Test-Path -LiteralPath $s.destPath)) {
       $cur = $sk.GetValue($s.title, $null)
       if ($cur -ne $s.destPath) {
