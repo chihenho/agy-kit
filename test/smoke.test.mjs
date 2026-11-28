@@ -120,6 +120,13 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
 
   const customCss = readFileSync(join(userDir, "custom.css"), "utf8");
   assert.ok(customCss.includes('data-ag-kit-theme="win98"'));
+  assert.ok(customCss.includes("data-ag-win98-icon"));
+  assert.ok(customCss.includes("data:image/svg+xml"));
+  const svgDataUris = [...customCss.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)];
+  assert.ok(svgDataUris.length >= 15, "expected at least 15 inline SVG Win98 icons");
+  for (const [, body] of svgDataUris) {
+    assert.equal(body.includes("#"), false, "SVG data URI must encode # as %23");
+  }
   assert.ok(customCss.includes("Tahoma"));
   assert.ok(customCss.includes("Lucida Console"));
   assert.equal(/\[data-ag-os="darwin"\]/.test(customCss), false);
@@ -128,6 +135,7 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   const customJsPath = join(userDir, "custom.js");
   const customJs = readFileSync(customJsPath, "utf8");
   assert.ok(customJs.includes("IS_WINDOWS"));
+  assert.ok(customJs.includes("syncWin98Icons"));
   assert.ok(customJs.includes("stripAnthropicFontFaces"));
   assert.ok(customJs.includes("ag-kit-win98-btn"));
   assert.ok(customJs.includes("ag-kit-custom-style"));

@@ -295,6 +295,110 @@
     }
     syncDesktopSurfacesForKitTheme(effective);
     syncWin98ButtonState();
+    syncWin98Icons();
+  }
+
+  const WIN98_ICON_ATTR = 'data-ag-win98-icon';
+
+  function clearWin98Icons() {
+    document.querySelectorAll(`svg[${WIN98_ICON_ATTR}]`).forEach((svg) => {
+      svg.removeAttribute(WIN98_ICON_ATTR);
+    });
+  }
+
+  function resolveWin98IconName(svg) {
+    if (!svg || !(svg instanceof Element)) return '';
+    if (svg.closest('[data-ag-token-ui]:not(#ag-token-nav-btn)')) return '';
+
+    const testHolder = svg.closest('[data-testid], #ag-token-nav-btn');
+    const tid = testHolder ? testHolder.getAttribute('data-testid') || testHolder.id || '' : '';
+    if (tid === 'ag-token-nav-btn') return 'sysmon';
+    if (tid === 'settings-button' || tid === 'settings-nav-item-General') return 'settings';
+    if (tid === 'settings-nav-item-Appearance') return 'display';
+    if (tid === 'settings-nav-item-Shortcuts') return 'keyboard';
+    if (tid === 'settings-nav-item-Notifications') return 'bell';
+    if (tid === 'settings-nav-item-Models') return 'chip';
+    if (tid === 'settings-nav-item-Browser') return 'globe';
+    if (tid === 'voice-start-button') return 'mic';
+    if (tid === 'send-button') return 'send';
+
+    const cls = String(svg.getAttribute('class') || '');
+    if (/\blucide-chevron-|\blucide-ellipsis\b|\blucide-more-/.test(cls)) return '';
+
+    if (tid === 'project-header') {
+      const rect = svg.getBoundingClientRect();
+      if (rect.width >= 12 && rect.height >= 12) return 'folder';
+      return '';
+    }
+
+    const btn = svg.closest('button, a, [role="button"], [role="menuitem"]');
+    if (!btn) {
+      if (/\blucide-folder\b/.test(cls)) return 'folder';
+      return '';
+    }
+
+    if (btn.classList.contains('agy-send-button')) return 'send';
+
+    const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''} ${btn.textContent || ''}`
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (/\blucide-folder\b/.test(cls)) return 'folder';
+    if (/\blucide-plus\b|\blucide-square-pen\b/.test(cls) || /^(?:\+\s*)?(?:新建对话|New Chat)$/i.test(label)) {
+      return 'new-doc';
+    }
+    if (/\blucide-clock\b|\blucide-history\b|\blucide-timer\b/.test(cls) || /^(?:自动化任务|Automations)$/i.test(label)) {
+      return 'clock';
+    }
+    if (
+      /\blucide-briefcase\b|\blucide-wrench\b|\blucide-blocks\b|\blucide-puzzle\b/.test(cls) ||
+      /^(?:技能与自定义|Skills)$/i.test(label)
+    ) {
+      return 'toolbox';
+    }
+    if (/\blucide-settings\b/.test(cls) || /^(?:系统设置|Settings)$/i.test(label)) {
+      return 'settings';
+    }
+    if (/\blucide-search\b/.test(cls) || /^(?:搜索|Search)$/i.test(label)) {
+      return 'search';
+    }
+    if (/\blucide-arrow-left\b/.test(cls) || /^(?:后退|返回|Back)$/i.test(label)) {
+      return 'back';
+    }
+    if (/\blucide-arrow-right\b/.test(cls) || /^(?:前进|Forward)$/i.test(label)) {
+      return 'forward';
+    }
+    if (/\blucide-mic\b/.test(cls)) return 'mic';
+    if (/\blucide-send\b/.test(cls)) return 'send';
+
+    return '';
+  }
+
+  function syncWin98Icons() {
+    if (!IS_WINDOWS || document.documentElement?.getAttribute('data-ag-kit-theme') !== 'win98') {
+      clearWin98Icons();
+      return;
+    }
+
+    const roots = document.querySelectorAll(
+      '[data-testid="conversation-list-sidebar"], [data-testid="title-menu-bar"], [data-testid="settings-sidebar"], [data-testid="input-box-bottom-toolbar"], [data-testid="send-button"], .agy-send-button, [data-testid="voice-start-button"], [data-testid="settings-button"], #ag-token-nav-btn'
+    );
+    const seen = new Set();
+    roots.forEach((root) => {
+      const svgs = root.matches('svg') ? [root] : root.querySelectorAll('svg');
+      svgs.forEach((svg) => {
+        if (seen.has(svg)) return;
+        seen.add(svg);
+        const iconName = resolveWin98IconName(svg);
+        if (iconName) {
+          if (svg.getAttribute(WIN98_ICON_ATTR) !== iconName) {
+            svg.setAttribute(WIN98_ICON_ATTR, iconName);
+          }
+        } else if (svg.hasAttribute(WIN98_ICON_ATTR)) {
+          svg.removeAttribute(WIN98_ICON_ATTR);
+        }
+      });
+    });
   }
 
   function setKitTheme(theme) {
@@ -485,6 +589,7 @@
       uiSyncRafId = 0;
       stripAnthropicFontFaces();
       syncKitCustomStyle();
+      syncWin98Icons();
       if (document.getElementById('typeahead-menu') || document.querySelector('[data-mention-menu]')) {
         syncTypeaheadFuzzyDescriptions();
       }
@@ -513,6 +618,7 @@
     });
     syncTypeaheadFuzzyDescriptions();
     mountWin98AppearanceControl();
+    syncWin98Icons();
   }
 
   removeStaleAssets();
@@ -530,6 +636,7 @@
     enforceChuanbanNativeBase();
     syncKitCustomStyle();
     applyKitTheme(getInitialKitTheme());
+    syncWin98Icons();
     mountUiObserver();
   };
   if (document.readyState === 'loading') {
@@ -558,6 +665,7 @@
         uiSyncRafId = 0;
       }
       clearTypeaheadFuzzyAttrs();
+      clearWin98Icons();
       removeStaleAssets();
       document.querySelectorAll(`button[${WIN98_BTN_ATTR}="1"]`).forEach((b) => b.remove());
       const mirror = document.getElementById(KIT_CUSTOM_STYLE_ID);
