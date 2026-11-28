@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { runDashboard } from "./dashboard/run-dashboard.mjs";
 import { getKitRoot } from "./registry.mjs";
 
@@ -9,6 +9,8 @@ const REPOS = {
   tokless: "https://github.com/chihenho/agy-tokless-skills.git",
   pstack: "https://github.com/chihenho/pstack-antigravity.git",
   chuanban: "https://github.com/Anarcadia/chuanban-antigravity-theme-patch.git",
+  gflow: "https://github.com/ffroliva/gflow-cli.git",
+  colab: "https://github.com/googlecolab/google-colab-cli.git",
 };
 
 function runCmd(cmd, args, cwd, dryRun = false) {
@@ -33,11 +35,156 @@ export function getDefaultPaths() {
   const home = homedir();
   return {
     scratchDir: join(home, ".gemini", "antigravity", "scratch"),
+    configDir: join(home, ".gemini", "config"),
     pluginsDir: join(home, ".gemini", "config", "plugins"),
+    mcpConfigPath: join(home, ".gemini", "config", "mcp_config.json"),
     vaultDir: join(home, ".gemini", "skill-vault"),
     themePatchDir: join(home, ".gemini", "antigravity", "theme-patch"),
     dashboardHtml: join(home, ".gemini", "antigravity", "usage-dashboard.html"),
+    localBinDir: join(home, ".local", "bin"),
   };
+}
+
+export function findExecutable(names, extraDirs = []) {
+  const nameList = Array.isArray(names) ? names : [names];
+  const winExts = [".exe", ".cmd", ".bat", ""];
+
+  for (const dir of extraDirs) {
+    if (!dir) continue;
+    for (const name of nameList) {
+      if (process.platform === "win32") {
+        for (const ext of winExts) {
+          const candidate = join(dir, `${name}${ext}`);
+          if (existsSync(candidate)) return candidate;
+        }
+      } else {
+        const candidate = join(dir, name);
+        if (existsSync(candidate)) return candidate;
+      }
+    }
+  }
+
+  const probe = process.platform === "win32" ? "where.exe" : "which";
+  for (const name of nameList) {
+    const res = spawnSync(probe, [name], { encoding: "utf8", windowsHide: true, timeout: 5000 });
+    if (res.status === 0 && res.stdout) {
+      const firstLine = res.stdout
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .find((line) => line && existsSync(line));
+      if (firstLine) return firstLine;
+    }
+  }
+
+  return null;
+}
+
+export function getCommandVersion(exePath, args = ["--version"]) {
+  if (!exePath) return null;
+  const res = spawnSync(exePath, args, { encoding: "utf8", windowsHide: true, timeout: 8000 });
+  if (res.status !== 0) return null;
+  const raw = `${res.stdout || ""}\n${res.stderr || ""}`;
+  const firstLine = raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find(Boolean);
+  return firstLine || null;
+}
+
+export function findGflowMcpServerKey(mcpConfigPath) {
+  if (!mcpConfigPath || !existsSync(mcpConfigPath)) return null;
+  try {
+    const obj = JSON.parse(readFileSync(mcpConfigPath, "utf8").replace(/^\uFEFF/, ""));
+    const servers = obj?.mcpServers;
+    if (!servers || typeof servers !== "object") return null;
+
+    for (const [key, entry] of Object.entries(servers)) {
+      if (key === "gflow" || key === "gflow-cli") return key;
+      const cmdBase = entry?.command
+        ? basename(String(entry.command)).toLowerCase().replace(/\.exe$/i, "")
+        : "";
+      if (cmdBase === "gflow" || cmdBase === "gflow-cli" || cmdBase === "flow") return key;
+      if (Array.isArray(entry?.args) && entry.args.includes("gflow-cli")) return key;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function ensureGflowMcpConfig(mcpConfigPath, gflowBinPath, dryRun = false) {
+  const preservedKey = findGflowMcpServerKey(mcpConfigPath);
+  if (preservedKey) {
+    return { changed: false, preservedKey };
+  }
+
+  if (dryRun) {
+    console.log(`[dry-run] register mcpServers["gflow-cli"] -> ${gflowBinPath} mcp run`);
+    return { changed: true, key: "gflow-cli", dryRun: true };
+  }
+
+  let obj = {};
+  if (existsSync(mcpConfigPath)) {
+    obj = JSON.parse(readFileSync(mcpConfigPath, "utf8").replace(/^\uFEFF/, ""));
+  }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    obj = {};
+  }
+  if (!obj.mcpServers || typeof obj.mcpServers !== "object" || Array.isArray(obj.mcpServers)) {
+    obj.mcpServers = {};
+  }
+  obj.mcpServers["gflow-cli"] = {
+    command: gflowBinPath,
+    args: ["mcp", "run"],
+  };
+  mkdirSync(dirname(mcpConfigPath), { recursive: true });
+  writeFileSync(mcpConfigPath, `${JSON.stringify(obj, null, 2)}\n`, "utf8");
+  return { changed: true, key: "gflow-cli" };
+}
+
+function sparseSyncRepoSkills(repoUrl, repoDir, subpaths, targetSkillsDir, dryRun = false) {
+  if (dryRun) {
+    console.log(`[dry-run] sparse-sync ${repoUrl} (${subpaths.join(", ")}) -> ${targetSkillsDir}`);
+    return [];
+  }
+
+  if (existsSync(join(repoDir, ".git"))) {
+    runCmd("git", ["-C", repoDir, "sparse-checkout", "set", ...subpaths], undefined, false);
+    runCmd("git", ["-C", repoDir, "pull", "--ff-only"], undefined, false);
+  } else {
+    mkdirSync(repoDir, { recursive: true });
+    runCmd(
+      "git",
+      ["clone", "--depth", "1", "--filter=blob:none", "--sparse", repoUrl, repoDir],
+      undefined,
+      false
+    );
+    runCmd("git", ["-C", repoDir, "sparse-checkout", "set", ...subpaths], undefined, false);
+  }
+
+  mkdirSync(targetSkillsDir, { recursive: true });
+  const synced = [];
+  for (const sub of subpaths) {
+    const src = join(repoDir, ...sub.split("/"));
+    const skillName = sub.split("/").pop();
+    const dst = join(targetSkillsDir, skillName);
+    if (existsSync(join(src, "SKILL.md"))) {
+      rmSync(dst, { recursive: true, force: true });
+      cpSync(src, dst, { recursive: true });
+      synced.push(skillName);
+    }
+  }
+  return synced;
+}
+
+function resolveSkillsTarget(opts, paths) {
+  const routerInstalled =
+    opts.selectedModules?.includes("skill-router") ||
+    existsSync(join(paths.pluginsDir, "agy-skill-router", "plugin.json"));
+  const useVault = !opts.noVault && routerInstalled;
+  return useVault
+    ? { mode: "vault", dir: paths.vaultDir }
+    : { mode: "installed", dir: join(paths.configDir, "skills") };
 }
 
 function installSkillRouter(opts, paths) {
@@ -437,6 +584,149 @@ function installUsageDashboard(opts, paths) {
   };
 }
 
+function installGflow(opts, paths) {
+  const extraDirs =
+    process.platform === "win32"
+      ? [paths.localBinDir]
+      : [paths.localBinDir, "/opt/homebrew/bin", "/usr/local/bin"];
+  let gflowBin = findExecutable(["gflow", "gflow-cli"], extraDirs);
+  const uvBin = findExecutable(["uv"], extraDirs);
+  const target = resolveSkillsTarget(opts, paths);
+  const repoDir = join(paths.scratchDir, "gflow-cli");
+  const subpaths = ["skills/gflow-cli", "skills/video-production"];
+
+  if (opts.dryRun) {
+    if (gflowBin) {
+      console.log(`[dry-run] detected existing gflow: ${gflowBin}`);
+    } else {
+      console.log("[dry-run] uv tool install gflow-cli && uv tool run --from gflow-cli playwright install chromium");
+    }
+    ensureGflowMcpConfig(
+      paths.mcpConfigPath,
+      gflowBin || (process.platform === "win32" ? "gflow.exe" : "gflow"),
+      true
+    );
+    sparseSyncRepoSkills(REPOS.gflow, repoDir, subpaths, target.dir, true);
+    return { id: "gflow", ok: true, dryRun: true };
+  }
+
+  if (!gflowBin) {
+    if (!uvBin) {
+      throw new Error("uv is required to install gflow-cli (https://docs.astral.sh/uv/).");
+    }
+    runCmd(uvBin, ["tool", "install", "gflow-cli"], undefined, false);
+    runCmd(uvBin, ["tool", "run", "--from", "gflow-cli", "playwright", "install", "chromium"], undefined, false);
+    gflowBin =
+      findExecutable(["gflow", "gflow-cli"], extraDirs) ||
+      join(paths.localBinDir, process.platform === "win32" ? "gflow.exe" : "gflow");
+  } else {
+    const ver = getCommandVersion(gflowBin);
+    console.log(`Detected existing gflow: ${gflowBin}${ver ? ` (${ver})` : ""}`);
+    if (opts.isUpdate && uvBin) {
+      try {
+        runCmd(uvBin, ["tool", "upgrade", "gflow-cli"], undefined, false);
+      } catch (err) {
+        console.warn(`[warn] gflow-cli upgrade skipped: ${err?.message || err}`);
+      }
+    }
+  }
+
+  const mcp = ensureGflowMcpConfig(paths.mcpConfigPath, gflowBin, false);
+  if (mcp.preservedKey) {
+    console.log(`Preserved existing MCP server entry "${mcp.preservedKey}" in ${paths.mcpConfigPath}`);
+  } else if (mcp.changed) {
+    console.log(`Registered MCP server "${mcp.key}" in ${paths.mcpConfigPath}`);
+  }
+
+  const skills = sparseSyncRepoSkills(REPOS.gflow, repoDir, subpaths, target.dir, false);
+  console.log(`Synced gflow skills (${target.mode}): ${skills.join(", ")}`);
+  console.log(
+    opts.lang === "zh"
+      ? "提示：首次使用可执行 `gflow auth status` / `gflow auth login --browser chrome` 完成 Google Flow 登录。"
+      : "Tip: run `gflow auth status` or `gflow auth login --browser chrome` to sign in to Google Flow."
+  );
+
+  return { id: "gflow", ok: true, mode: target.mode, bin: gflowBin, mcp, skills };
+}
+
+function installColab(opts, paths) {
+  const target = resolveSkillsTarget(opts, paths);
+  const repoDir = join(paths.scratchDir, "google-colab-cli");
+  const subpaths = ["skills/colab-operator"];
+  const skills = sparseSyncRepoSkills(REPOS.colab, repoDir, subpaths, target.dir, Boolean(opts.dryRun));
+
+  if (process.platform === "win32") {
+    if (!opts.dryRun) {
+      console.log(`Synced colab skills (${target.mode}): ${skills.join(", ")}`);
+    }
+    console.log(
+      opts.lang === "zh"
+        ? "提示：google-colab-cli 原生仅支持 macOS / Linux（Windows 需在 WSL2 中安装）。如需启用命令行调度，可在 WSL2 内执行：\n  uv tool install --python \">=3.12\" google-colab-cli --with keyrings.alt && colab --auth=oauth2"
+        : "Note: google-colab-cli supports macOS / Linux (WSL2 on Windows). To install the CLI inside WSL2, run:\n  uv tool install --python \">=3.12\" google-colab-cli --with keyrings.alt && colab --auth=oauth2"
+    );
+    return {
+      id: "colab",
+      ok: true,
+      mode: target.mode,
+      cliInstalled: false,
+      skills,
+      dryRun: Boolean(opts.dryRun),
+    };
+  }
+
+  const extraDirs = [paths.localBinDir, "/opt/homebrew/bin", "/usr/local/bin"];
+  let colabBin = findExecutable(["colab"], extraDirs);
+  const uvBin = findExecutable(["uv"], extraDirs);
+
+  if (opts.dryRun) {
+    if (colabBin) {
+      console.log(`[dry-run] detected existing colab: ${colabBin}`);
+    } else {
+      console.log('[dry-run] uv tool install --python ">=3.12" google-colab-cli --with keyrings.alt');
+    }
+    return { id: "colab", ok: true, dryRun: true };
+  }
+
+  if (!colabBin) {
+    if (!uvBin) {
+      throw new Error("uv is required to install google-colab-cli (https://docs.astral.sh/uv/).");
+    }
+    runCmd(
+      uvBin,
+      ["tool", "install", "--python", ">=3.12", "google-colab-cli", "--with", "keyrings.alt"],
+      undefined,
+      false
+    );
+    colabBin = findExecutable(["colab"], extraDirs);
+  } else {
+    const ver = getCommandVersion(colabBin);
+    console.log(`Detected existing colab: ${colabBin}${ver ? ` (${ver})` : ""}`);
+    if (opts.isUpdate && uvBin) {
+      try {
+        runCmd(uvBin, ["tool", "upgrade", "google-colab-cli"], undefined, false);
+      } catch (err) {
+        console.warn(`[warn] google-colab-cli upgrade skipped: ${err?.message || err}`);
+      }
+    }
+  }
+
+  console.log(`Synced colab skills (${target.mode}): ${skills.join(", ")}`);
+  console.log(
+    opts.lang === "zh"
+      ? "提示：首次使用可执行 `colab --auth=oauth2` 完成登录（免 GCP 项目，直接消耗个人 Colab CU 算力）。"
+      : "Tip: run `colab --auth=oauth2` once to sign in (no GCP project required)."
+  );
+
+  return {
+    id: "colab",
+    ok: true,
+    mode: target.mode,
+    cliInstalled: Boolean(colabBin),
+    bin: colabBin,
+    skills,
+  };
+}
+
 export function runModuleInstallers(selectedIds, opts = {}) {
   const paths = opts.paths || getDefaultPaths();
   const contextOpts = { ...opts, selectedModules: selectedIds };
@@ -449,6 +739,8 @@ export function runModuleInstallers(selectedIds, opts = {}) {
     else if (id === "pstack") results.push(installPstack(contextOpts, paths));
     else if (id === "ui-zh-capsule") results.push(installUiZhCapsule(contextOpts, paths));
     else if (id === "usage-dashboard") results.push(installUsageDashboard(contextOpts, paths));
+    else if (id === "gflow") results.push(installGflow(contextOpts, paths));
+    else if (id === "colab") results.push(installColab(contextOpts, paths));
   }
 
   // Refresh agy-skill-router index if present

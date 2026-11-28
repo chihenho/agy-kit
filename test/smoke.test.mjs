@@ -7,7 +7,11 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { collectUsageStats, formatSummaryText } from "../src/dashboard/collector.mjs";
 import { renderDashboardHtml } from "../src/dashboard/render-html.mjs";
-import { needsUiCoreUpgrade } from "../src/installers.mjs";
+import {
+  ensureGflowMcpConfig,
+  findGflowMcpServerKey,
+  needsUiCoreUpgrade,
+} from "../src/installers.mjs";
 import { loadKitConfig, resolveSelectedModules } from "../src/registry.mjs";
 
 const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -26,6 +30,14 @@ test("registry resolves profiles, aliases, and deterministic install order", () 
   assert.deepEqual(
     resolveSelectedModules({ modulesCsv: "dashboard,tokless,router,ui", kitConfig: cfg }),
     ["skill-router", "tokless", "ui-zh-capsule", "usage-dashboard"]
+  );
+  assert.deepEqual(
+    resolveSelectedModules({ profile: "creative", kitConfig: cfg }),
+    ["skill-router", "tokless", "gflow", "colab"]
+  );
+  assert.deepEqual(
+    resolveSelectedModules({ modulesCsv: "colab-operator,flow,gflow-cli", kitConfig: cfg }),
+    ["gflow", "colab"]
   );
   assert.throws(() => resolveSelectedModules({ modulesCsv: "non-existent", kitConfig: cfg }));
 });
@@ -208,6 +220,46 @@ test("needsUiCoreUpgrade detects missing daemon, version bump, and file hash cha
   }
 });
 
+test("ensureGflowMcpConfig preserves existing gflow/gflow-cli configs and registers cleanly when absent", () => {
+  const root = mkdtempSync(join(tmpdir(), "agy-kit-mcp-"));
+  try {
+    const newPath = join(root, "new", "mcp_config.json");
+    const dry = ensureGflowMcpConfig(newPath, "gflow", true);
+    assert.equal(dry.dryRun, true);
+    assert.equal(existsSync(newPath), false);
+
+    const added = ensureGflowMcpConfig(newPath, "/usr/local/bin/gflow", false);
+    assert.deepEqual(added, { changed: true, key: "gflow-cli" });
+    assert.equal(findGflowMcpServerKey(newPath), "gflow-cli");
+
+    // Preserve existing "gflow" with proxy env untouched
+    const macStylePath = join(root, "mac_mcp.json");
+    const macOriginal = {
+      mcpServers: {
+        other: { command: "node", args: ["server.js"] },
+        gflow: {
+          command: "/opt/local/gflow",
+          args: ["mcp", "run"],
+          env: { GFLOW_CLI_BROWSER_PROXY: "http://127.0.0.1:7897" },
+        },
+      },
+    };
+    const macRaw = `${JSON.stringify(macOriginal, null, 2)}\n`;
+    writeFileSync(macStylePath, macRaw, "utf8");
+    const preserved = ensureGflowMcpConfig(macStylePath, "/other/gflow", false);
+    assert.deepEqual(preserved, { changed: false, preservedKey: "gflow" });
+    assert.equal(readFileSync(macStylePath, "utf8"), macRaw);
+
+    // Preserve existing "gflow-cli" untouched
+    const winRaw = readFileSync(newPath, "utf8");
+    const preservedWin = ensureGflowMcpConfig(newPath, "C:\\different\\gflow.exe", false);
+    assert.deepEqual(preservedWin, { changed: false, preservedKey: "gflow-cli" });
+    assert.equal(readFileSync(newPath, "utf8"), winRaw);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("CLI --help, list, and install --dry-run work cleanly", () => {
   const bin = join(REPO_ROOT, "bin", "agy-kit.mjs");
   const helpRes = spawnSync("node", [bin, "--help"], { encoding: "utf8" });
@@ -217,10 +269,19 @@ test("CLI --help, list, and install --dry-run work cleanly", () => {
   const listRes = spawnSync("node", [bin, "list"], { encoding: "utf8" });
   assert.equal(listRes.status, 0);
   assert.ok(listRes.stdout.includes("usage-dashboard"));
+  assert.ok(listRes.stdout.includes("gflow"));
+  assert.ok(listRes.stdout.includes("colab"));
+  assert.ok(listRes.stdout.includes("creative"));
 
   const dryRes = spawnSync("node", [bin, "install", "--profile", "full", "--dry-run"], {
     encoding: "utf8",
   });
   assert.equal(dryRes.status, 0);
   assert.ok(dryRes.stdout.includes("[dry-run]"));
+
+  const dryCreative = spawnSync("node", [bin, "install", "--profile", "creative", "--dry-run"], {
+    encoding: "utf8",
+  });
+  assert.equal(dryCreative.status, 0);
+  assert.ok(dryCreative.stdout.includes("[dry-run]"));
 });

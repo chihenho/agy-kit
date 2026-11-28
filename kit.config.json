@@ -3,7 +3,8 @@
   "profiles": {
     "minimal": ["skill-router", "tokless"],
     "standard": ["skill-router", "tokless", "ui-zh-capsule", "usage-dashboard"],
-    "full": ["skill-router", "tokless", "pstack", "ui-zh-capsule", "usage-dashboard"]
+    "full": ["skill-router", "tokless", "pstack", "ui-zh-capsule", "usage-dashboard"],
+    "creative": ["skill-router", "tokless", "gflow", "colab"]
   },
   "modules": [
     {
@@ -60,6 +61,28 @@
       "upstream": "Inspired by elviscjn-cjn/antigravity-context-viewer",
       "license": "MIT",
       "defaultSelected": true
+    },
+    {
+      "id": "gflow",
+      "name": "Google Flow CLI & MCP (gflow-cli)",
+      "nameZh": "Google Flow 视频/生图工具链 (gflow-cli)",
+      "category": "media",
+      "description": "Terminal CLI, 29-tool MCP server, and vault skills (gflow-cli, video-production) for Google Flow (Veo, Imagen / Nano Banana).",
+      "descriptionZh": "驱动 Google Flow（Veo 视频、Imagen / Nano Banana 生图）的 CLI、29 工具 MCP 服务与 skill-vault 技能包。",
+      "upstream": "https://github.com/ffroliva/gflow-cli",
+      "license": "MIT",
+      "defaultSelected": false
+    },
+    {
+      "id": "colab",
+      "name": "Google Colab CLI & Operator Skill (google-colab-cli)",
+      "nameZh": "Google Colab 云端算力调度 (google-colab-cli)",
+      "category": "compute",
+      "description": "Official Google Colab CLI (macOS/Linux/WSL2) + colab-operator vault skill for headless GPU/TPU sessions via OAuth2 (no GCP required).",
+      "descriptionZh": "官方 Google Colab CLI（macOS/Linux/WSL2）与 colab-operator 离线技能，OAuth2 直连个人 Colab CU 算力（免 GCP）。",
+      "upstream": "https://github.com/googlecolab/google-colab-cli",
+      "license": "Apache-2.0",
+      "defaultSelected": false
     }
   ]
 }

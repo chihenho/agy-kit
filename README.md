@@ -13,12 +13,15 @@ English | [简体中文](./README.zh-CN.md)
 | `pstack` | `poteto-mode`, 22 playbooks, and 24 engineering principles adapted for Antigravity (EN/ZH) | [`chihenho/pstack-antigravity`](https://github.com/chihenho/pstack-antigravity) adapting [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack) | MIT |
 | `ui-zh-capsule` | Native Antigravity light/dark theme + 1,860+ Chinese UI translations (incl. `/` fuzzy menu) + live `tok/s` & context capsule (zero `app.asar` modification) | [`Anarcadia/chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) + [`Antigravity-Chinese-Localization`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | MIT |
 | `usage-dashboard` | Pure read-only local `transcript.jsonl` analyzer generating a self-contained HTML dashboard (5-level heatmap, model breakdown, cache hit rate, est. API cost) | Design inspired by [`elviscjn-cjn/antigravity-context-viewer`](https://github.com/elviscjn-cjn/antigravity-context-viewer) | MIT |
+| `gflow` | Google Flow CLI, 29-tool MCP server (`gflow mcp run`), and vault skills (`gflow-cli`, `video-production`) for Veo & Imagen / Nano Banana | [`ffroliva/gflow-cli`](https://github.com/ffroliva/gflow-cli) | MIT |
+| `colab` | Official Google Colab CLI (macOS/Linux/WSL2) + `colab-operator` vault skill for headless GPU/TPU sessions via OAuth2 (no GCP required) | [`googlecolab/google-colab-cli`](https://github.com/googlecolab/google-colab-cli) | Apache-2.0 |
 
 ## Presets
 
 - `minimal`: `skill-router`, `tokless`
 - `standard` *(recommended)*: `skill-router`, `tokless`, `ui-zh-capsule`, `usage-dashboard`
 - `full`: `skill-router`, `tokless`, `pstack`, `ui-zh-capsule`, `usage-dashboard`
+- `creative`: `skill-router`, `tokless`, `gflow`, `colab`
 
 ---
 
@@ -39,9 +42,14 @@ npx -y agy-kit install
 
 # Or non-interactive with a preset / custom module list
 npx -y agy-kit install --profile standard --lang zh
+npx -y agy-kit install --modules gflow,colab --lang en
 npx -y agy-kit install --modules skill-router,usage-dashboard --lang en
 npx -y agy-kit install --profile full --dry-run
 ```
+
+> **Media & Colab first-time login notes**:
+> - `gflow`: run `gflow auth login --browser chrome` once to sign in to Google Flow (existing entries in `~/.gemini/config/mcp_config.json` are preserved untouched).
+> - `colab`: run `colab --auth=oauth2` once on macOS/Linux/WSL2 (no GCP project required). On native Windows, `agy-kit` syncs the `colab-operator` skill and prints the WSL2 install command.
 
 ### Day-to-Day Commands
 
