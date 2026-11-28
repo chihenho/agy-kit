@@ -114,14 +114,23 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   }
   const cfg = JSON.parse(readFileSync(join(userDir, "config.json"), "utf8"));
   assert.equal(cfg.preset, "native");
+  assert.equal(cfg.kitTheme, "win98");
   assert.equal(cfg.modules?.tokenAnalytics, true);
   JSON.parse(readFileSync(join(userDir, "i18n.override.json"), "utf8"));
 
+  const customCss = readFileSync(join(userDir, "custom.css"), "utf8");
+  assert.ok(customCss.includes('data-ag-kit-theme="win98"'));
+  assert.ok(customCss.includes("SimSun"));
+  assert.ok(customCss.includes("Monaco"));
+  assert.ok(customCss.includes("Geneva"));
+  assert.equal(/Anthropic\s+(?:Serif|Mono)/i.test(customCss), false);
+
   const customJsPath = join(userDir, "custom.js");
   const customJs = readFileSync(customJsPath, "utf8");
-  assert.ok(customJs.includes("ag-kit-fuzzy-i18n-style"));
+  assert.ok(customJs.includes("stripAnthropicFontFaces"));
+  assert.ok(customJs.includes("ag-kit-win98-btn"));
+  assert.ok(customJs.includes("ag-kit-custom-style"));
   assert.equal(customJs.includes("ag-kit-top-metrics"), false);
-  assert.equal(customJs.includes("__AGY_KIT_DASHBOARD_URL__"), false);
   const syntaxRes = spawnSync(process.execPath, ["--check", customJsPath], { encoding: "utf8" });
   assert.equal(syntaxRes.status, 0, syntaxRes.stderr);
 });

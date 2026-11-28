@@ -1,7 +1,8 @@
 /**
- * user/custom.js — 原生主题兼容 + 快捷指令/提及菜单模糊匹配中文同步（仅保留底部输入框胶囊，不挂载顶栏胶囊）
- * 同时兼容 chuanban-antigravity-theme-patch v6.0+（原生 preset:"native" + #ag-ui-widgets）与 v5.5.x 旧版，
- * 并保持 core/ SHA-256 完整性与 2.5s 热重载兼容。
+ * user/custom.js —
+ *   1) 移除 Anthropic Serif / Mono 字体与所有其他第三方预设主题（莫兰迪 / Absolutely! / 暖纸 / 深海石青）
+ *   2) 默认启用 Classic Windows 98 主题（复用 Windows/macOS 系统自带像素字体）并在设置「外观界面」提供 [系统 | 浅色 | 深色 | 98] 切换
+ *   3) 保留底部输入框实时指标胶囊 + 内置「Token 统计」+ `/` 和 `@` 模糊匹配中文描述覆盖
  */
 (() => {
   const IS_SWARM_PLUGIN_FRAME = !!(
@@ -10,17 +11,88 @@
       /^plugin:\/\/swarm--/i.test(String(window.location.href || '')))
   );
 
+  const KIT_THEME_STORAGE_KEY = 'ag-kit-theme';
+  const KIT_CUSTOM_STYLE_ID = 'ag-kit-custom-style';
+  const WIN98_BTN_ATTR = 'data-ag-kit-win98-btn';
   const hasV6Widgets = () => !!document.getElementById('ag-ui-widgets');
 
-  function removeStaleTopCapsule() {
+  function detectOsName() {
+    const plat = String(navigator.platform || navigator.userAgent || '');
+    if (/Mac|Darwin/i.test(plat)) return 'darwin';
+    if (/Win/i.test(plat)) return 'win32';
+    return 'linux';
+  }
+
+  function removeStaleAssets() {
     const staleCap = document.getElementById('ag-kit-top-capsule');
     if (staleCap) staleCap.remove();
     const staleTopStyle = document.getElementById('ag-kit-top-capsule-style');
     if (staleTopStyle) staleTopStyle.remove();
+    const staleFuzzy = document.getElementById('ag-kit-fuzzy-i18n-style');
+    if (staleFuzzy) staleFuzzy.remove();
   }
 
-  // 1. 仅在 v5.5.x 兜底：剥离 #ag-custom-fonts 中的主题/字体样式（Part I~III），保留 Part IV 底部胶囊样式
-  function stripThemeKeepMetricsCss() {
+  // 1. 剥离 #ag-font-faces 中的 Anthropic Serif / Anthropic Mono 字体注册块（保留其余字体与节点）
+  function stripAnthropicFontFaces() {
+    const ffEl = document.getElementById('ag-font-faces');
+    if (!ffEl || typeof ffEl.textContent !== 'string') return;
+    const raw = ffEl.textContent;
+    if (!/Anthropic\s+(?:Serif|Mono)/i.test(raw)) return;
+    const stripped = raw.replace(/@font-face\s*\{[\s\S]*?\}/gi, (block) =>
+      /Anthropic\s+(?:Serif|Mono)/i.test(block) ? '' : block
+    );
+    const cleaned = stripped.replace(/\n{3,}/g, '\n\n').trim();
+    if (ffEl.textContent !== cleaned) {
+      ffEl.textContent = cleaned;
+    }
+  }
+
+  // 2. 彻底去除 chuanban 其它预设主题（莫兰迪 / Absolutely! / 暖纸深色 / 深海石青），仅留原生 + Win98
+  function stripExtraChuanbanThemeArtifacts() {
+    if (window.__ag_appearance_toggle_observer) {
+      try {
+        window.__ag_appearance_toggle_observer.disconnect();
+      } catch (e) {}
+      window.__ag_appearance_toggle_observer = null;
+    }
+    if (window.__ag_appearance_btn_attr_observer) {
+      try {
+        window.__ag_appearance_btn_attr_observer.disconnect();
+      } catch (e) {}
+      window.__ag_appearance_btn_attr_observer = null;
+    }
+    if (window.__ag_theme_btn_tt_timer) {
+      try {
+        clearTimeout(window.__ag_theme_btn_tt_timer);
+      } catch (e) {}
+      window.__ag_theme_btn_tt_timer = null;
+    }
+
+    window.__ag_ensure_warm_night_btn_fn = null;
+    window.__ag_sync_warm_night_btn_fn = null;
+    window.__ag_set_dark_preset_fn = () => {};
+    window.__ag_handle_custom_theme_btn_click = () => {};
+    window.__ag_handle_native_theme_btn_hover = () => {};
+    window.__ag_handle_native_theme_btn_click = () => {
+      setKitTheme('native');
+    };
+
+    const tt = document.getElementById('ag-theme-btn-tooltip');
+    if (tt) tt.remove();
+    document.querySelectorAll('button[data-ag-morandi-btn], button[data-ag-warm-night-btn]').forEach((el) => el.remove());
+    document.querySelectorAll('[data-ag-sys-follow-row]').forEach((el) => el.remove());
+    document.querySelectorAll('svg[data-ag-agy-logo], svg[data-ag-claude-spark]').forEach((el) => el.remove());
+    document.querySelectorAll('[data-ag-theme-toggle-group]').forEach((g) => {
+      g.removeAttribute('data-ag-theme-toggle-group');
+      g.removeAttribute('data-ag-active-slot');
+      g.removeAttribute('data-ag-active-night');
+    });
+    document.querySelectorAll('[data-ag-native-theme-slot]').forEach((b) => {
+      b.removeAttribute('data-ag-native-theme-slot');
+    });
+  }
+
+  function stripThemeKeepMetricsCssFallback() {
     if (hasV6Widgets()) return;
     const styleEl = document.getElementById('ag-custom-fonts');
     if (styleEl && typeof styleEl.textContent === 'string') {
@@ -42,58 +114,12 @@
         }
       }
     }
-
     const gsfLink = document.getElementById('ag-google-sans-flex-fonts');
     if (gsfLink) gsfLink.remove();
     const varStyle = document.getElementById('ag-user-theme-vars');
     if (varStyle) varStyle.remove();
   }
 
-  // 2. 仅在 v5.5.x 兜底：禁用设置面板「外观界面」中的 📖 暖纸深色按钮与相关观察器
-  function disableWarmNightButton() {
-    if (hasV6Widgets()) return;
-    if (window.__ag_appearance_toggle_observer) {
-      try {
-        window.__ag_appearance_toggle_observer.disconnect();
-      } catch (e) {}
-      window.__ag_appearance_toggle_observer = null;
-    }
-    if (window.__ag_appearance_btn_attr_observer) {
-      try {
-        window.__ag_appearance_btn_attr_observer.disconnect();
-      } catch (e) {}
-      window.__ag_appearance_btn_attr_observer = null;
-    }
-    if (window.__ag_theme_btn_tt_timer) {
-      try {
-        clearTimeout(window.__ag_theme_btn_tt_timer);
-      } catch (e) {}
-      window.__ag_theme_btn_tt_timer = null;
-    }
-    window.__ag_ensure_warm_night_btn_fn = null;
-    window.__ag_sync_warm_night_btn_fn = null;
-    window.__ag_set_dark_preset_fn = null;
-    window.__ag_runtime_dark_preset = 'onyx';
-
-    try {
-      if (Storage.prototype.getItem.call(localStorage, 'theme-dark-flavor') === 'claude-warm') {
-        Storage.prototype.removeItem.call(localStorage, 'theme-dark-flavor');
-      }
-    } catch (e) {}
-
-    const tt = document.getElementById('ag-theme-btn-tooltip');
-    if (tt) tt.remove();
-    document.querySelectorAll('button[data-ag-warm-night-btn]').forEach((el) => el.remove());
-    document.querySelectorAll('[data-ag-theme-toggle-group]').forEach((g) => {
-      g.removeAttribute('data-ag-theme-toggle-group');
-      g.removeAttribute('data-ag-active-night');
-    });
-    document.querySelectorAll('[data-ag-native-theme-slot]').forEach((b) => {
-      b.removeAttribute('data-ag-native-theme-slot');
-    });
-  }
-
-  // 3. 检测当前原生 Antigravity 明暗模式（v5.5.x 使用）
   function detectNativeDarkMode() {
     const htmlEl = document.documentElement;
     const bodyEl = document.body;
@@ -101,14 +127,6 @@
     const sysDark = !!(
       typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches
     );
-    if (IS_SWARM_PLUGIN_FRAME) {
-      if (window.__ag_host_theme_mode === 'dark' || window.__ag_host_theme_mode === 'light') {
-        return window.__ag_host_theme_mode === 'dark';
-      }
-      if (htmlDataTheme === 'dark') return true;
-      if (htmlDataTheme === 'light') return false;
-      return sysDark;
-    }
     if (
       htmlDataTheme === 'dark' ||
       (bodyEl &&
@@ -127,17 +145,80 @@
     ) {
       return false;
     }
-    if (htmlEl && htmlEl.style.colorScheme === 'dark') return true;
-    if (htmlEl && htmlEl.style.colorScheme === 'light') return false;
-    if (bodyEl && (bodyEl.hasAttribute('data-agy-theme') || bodyEl.hasAttribute('data-newux-theme'))) {
-      return false;
-    }
     try {
       const stored = Storage.prototype.getItem.call(localStorage, 'theme-mode');
       if (stored === 'dark') return true;
       if (stored === 'light') return false;
     } catch (e) {}
     return sysDark;
+  }
+
+  function enforceChuanbanNativeBase() {
+    if (hasV6Widgets()) {
+      try {
+        if (Storage.prototype.getItem.call(localStorage, 'theme-color-flavor') !== 'native') {
+          Storage.prototype.setItem.call(localStorage, 'theme-color-flavor', 'native');
+        }
+        window.__ag_runtime_light_preset = 'native';
+        if (document.documentElement.getAttribute('data-ag-preset') !== 'native') {
+          if (typeof window.__ag_sync_preset_fn === 'function') {
+            window.__ag_sync_preset_fn();
+          }
+        }
+      } catch (e) {}
+      return;
+    }
+
+    stripThemeKeepMetricsCssFallback();
+    const htmlEl = document.documentElement;
+    if (htmlEl) {
+      htmlEl.removeAttribute('data-ag-preset');
+      htmlEl.removeAttribute('data-ag-dark-preset');
+      htmlEl.removeAttribute('data-ag-wax-seal');
+      const mode = detectNativeDarkMode() ? 'dark' : 'light';
+      if (htmlEl.getAttribute('data-ag-theme-mode') !== mode) {
+        htmlEl.setAttribute('data-ag-theme-mode', mode);
+      }
+      window.__ag_resolved_theme_mode = mode;
+    }
+    window.__ag_sync_preset_fn = () => enforceChuanbanNativeBase();
+  }
+
+  // 3. v6.0+ 在 preset:"native" 下会禁用 #antigravity-user-custom-style，将其镜像到常驻 #ag-kit-custom-style
+  function syncKitCustomStyle() {
+    const userStyle = document.getElementById('antigravity-user-custom-style');
+    const head = document.head || document.documentElement;
+    if (!head) return;
+
+    const userDisabled = !userStyle || userStyle.disabled || (userStyle.sheet && userStyle.sheet.disabled);
+    let mirror = document.getElementById(KIT_CUSTOM_STYLE_ID);
+
+    if (!userDisabled) {
+      if (mirror) mirror.remove();
+      return;
+    }
+
+    const cssText = userStyle?.textContent || '';
+    if (!cssText.trim()) return;
+
+    if (!mirror) {
+      mirror = document.createElement('style');
+      mirror.id = KIT_CUSTOM_STYLE_ID;
+      head.appendChild(mirror);
+    }
+    if (mirror.textContent !== cssText) {
+      mirror.textContent = cssText;
+    }
+    if (mirror.disabled) mirror.disabled = false;
+  }
+
+  // 4. Win98 主题状态控制与标题栏同步
+  function getInitialKitTheme() {
+    try {
+      const saved = Storage.prototype.getItem.call(localStorage, KIT_THEME_STORAGE_KEY);
+      if (saved === 'win98' || saved === 'native') return saved;
+    } catch (e) {}
+    return 'win98';
   }
 
   function resolveCssVarHex6(propName, el, fallbackHex) {
@@ -149,61 +230,31 @@
       cvs.height = 1;
       const c2d = cvs.getContext('2d');
       if (!c2d) return fallbackHex;
-      c2d.clearRect(0, 0, 1, 1);
-      c2d.fillStyle = 'rgba(0, 0, 0, 0)';
       c2d.fillStyle = raw;
       c2d.fillRect(0, 0, 1, 1);
       const d = c2d.getImageData(0, 0, 1, 1).data;
       if (d[3] < 255) return fallbackHex;
-      return (
-        '#' +
-        [d[0], d[1], d[2]]
-          .map((n) => n.toString(16).padStart(2, '0'))
-          .join('')
-          .toUpperCase()
-      );
+      return '#' + [d[0], d[1], d[2]].map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase();
     } catch (e) {
       return fallbackHex;
     }
   }
 
-  // 4. v5.5.x 兜底：恢复原生窗口标题栏叠层色与 curtainView 底色
-  function restoreNativeSurfaces() {
-    if (hasV6Widgets()) return;
-    const htmlEl = document.documentElement;
-    if (htmlEl) {
-      htmlEl.removeAttribute('data-ag-preset');
-      htmlEl.removeAttribute('data-ag-dark-preset');
-      htmlEl.removeAttribute('data-ag-wax-seal');
-      htmlEl.removeAttribute('data-ag-custom-font-size');
-    }
-
-    if (IS_SWARM_PLUGIN_FRAME) {
-      if (window.__ag_swarm_owned_cs && htmlEl) {
-        htmlEl.style.removeProperty('color-scheme');
-        window.__ag_swarm_owned_cs = false;
-      }
-      if (window.__ag_swarm_orig_data_theme !== undefined && htmlEl) {
-        if (window.__ag_swarm_orig_data_theme === null) {
-          htmlEl.removeAttribute('data-theme');
-        } else {
-          htmlEl.setAttribute('data-theme', window.__ag_swarm_orig_data_theme);
-        }
-        delete window.__ag_swarm_orig_data_theme;
-      }
-      return;
-    }
-
-    const isDark = detectNativeDarkMode();
-    const targetEl = document.body || htmlEl;
-    if (!targetEl) return;
+  function syncDesktopSurfacesForKitTheme(theme) {
+    if (IS_SWARM_PLUGIN_FRAME) return;
+    const isWin98 = theme === 'win98';
+    const isDark = !isWin98 && detectNativeDarkMode();
+    const targetEl = document.body || document.documentElement;
 
     try {
       const setOverlay = window.electronNative?.setTitleBarOverlay;
       if (typeof setOverlay === 'function') {
-        const bgHex = resolveCssVarHex6('--sidebar', targetEl, isDark ? '#131313' : '#FAFAFA');
-        const fgHex = resolveCssVarHex6('--foreground', targetEl, isDark ? '#FAFAFA' : '#383A42');
-        window.__ag_last_overlay_sig = bgHex + '|' + fgHex;
+        const bgHex = isWin98
+          ? '#000080'
+          : resolveCssVarHex6('--sidebar', targetEl, isDark ? '#131313' : '#FAFAFA');
+        const fgHex = isWin98
+          ? '#FFFFFF'
+          : resolveCssVarHex6('--foreground', targetEl, isDark ? '#FAFAFA' : '#383A42');
         Promise.resolve(setOverlay({ color: bgHex, symbolColor: fgHex })).catch(() => {});
       }
     } catch (e) {}
@@ -211,98 +262,129 @@
     try {
       const setThemeColor = window.electronNative?.wcvBrowser?.setThemeColor;
       if (typeof setThemeColor === 'function') {
-        const bgHex = resolveCssVarHex6('--background', targetEl, isDark ? '#131313' : '#FAFAFA');
-        window.__ag_last_curtain_hex = bgHex;
+        const bgHex = isWin98
+          ? '#C0C0C0'
+          : resolveCssVarHex6('--background', targetEl, isDark ? '#131313' : '#FAFAFA');
         Promise.resolve(setThemeColor(bgHex)).catch(() => {});
       }
     } catch (e) {}
   }
 
-  let lastSyncedMode = null;
-  function syncNativeModeOnly() {
-    if (hasV6Widgets()) return;
+  function applyKitTheme(theme) {
+    const htmlEl = document.documentElement;
+    if (!htmlEl) return;
+    if (!htmlEl.getAttribute('data-ag-os')) {
+      htmlEl.setAttribute('data-ag-os', detectOsName());
+    }
+    if (theme === 'win98') {
+      if (htmlEl.getAttribute('data-ag-kit-theme') !== 'win98') {
+        htmlEl.setAttribute('data-ag-kit-theme', 'win98');
+      }
+    } else if (htmlEl.hasAttribute('data-ag-kit-theme')) {
+      htmlEl.removeAttribute('data-ag-kit-theme');
+    }
+    syncDesktopSurfacesForKitTheme(theme);
+    syncWin98ButtonState();
+  }
+
+  function setKitTheme(theme) {
+    const next = theme === 'native' ? 'native' : 'win98';
     try {
-      const htmlEl = document.documentElement;
-      if (htmlEl) {
-        htmlEl.removeAttribute('data-ag-preset');
-        htmlEl.removeAttribute('data-ag-dark-preset');
-        htmlEl.removeAttribute('data-ag-wax-seal');
-      }
-      const mode = detectNativeDarkMode() ? 'dark' : 'light';
-      if (htmlEl && htmlEl.getAttribute('data-ag-theme-mode') !== mode) {
-        htmlEl.setAttribute('data-ag-theme-mode', mode);
-      }
-      window.__ag_resolved_theme_mode = mode;
-      if (!IS_SWARM_PLUGIN_FRAME && lastSyncedMode !== mode) {
-        lastSyncedMode = mode;
-        if (typeof window.__agSyncHostThemeMode === 'function') {
-          try {
-            window.__agSyncHostThemeMode(mode);
-          } catch (e) {}
+      Storage.prototype.setItem.call(localStorage, KIT_THEME_STORAGE_KEY, next);
+    } catch (e) {}
+    applyKitTheme(next);
+  }
+
+  // 5. 设置 -> 外观界面挂载「98」按钮（[系统 | 浅色 | 深色 | 98]）
+  function classifyNativeThemeBtns(group) {
+    const btns = Array.from(group.querySelectorAll('button')).filter(
+      (b) => !b.hasAttribute(WIN98_BTN_ATTR) && !b.hasAttribute('data-ag-morandi-btn') && !b.hasAttribute('data-ag-warm-night-btn')
+    );
+    if (btns.length !== 3) return null;
+    const isMatch = (b, dStart) => {
+      const p = b.querySelector('svg path');
+      return p && String(p.getAttribute('d') || '').startsWith(dStart);
+    };
+    if (isMatch(btns[0], 'M263.85-140') && isMatch(btns[1], 'M565-395') && isMatch(btns[2], 'M481.15-140')) {
+      return { sysBtn: btns[0], lightBtn: btns[1], darkBtn: btns[2] };
+    }
+    return null;
+  }
+
+  function syncWin98ButtonState() {
+    const isWin98 = document.documentElement?.getAttribute('data-ag-kit-theme') === 'win98';
+    document.querySelectorAll(`button[${WIN98_BTN_ATTR}="1"]`).forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(isWin98));
+      if (isWin98) btn.setAttribute('data-pressed', '');
+      else btn.removeAttribute('data-pressed');
+    });
+  }
+
+  function mountWin98AppearanceControl() {
+    if (IS_SWARM_PLUGIN_FRAME || !document.body) return;
+    stripExtraChuanbanThemeArtifacts();
+
+    const isEn = document.documentElement?.getAttribute('data-ag-lang') === 'en';
+    const labels = isEn
+      ? { sys: 'System', light: 'Light', dark: 'Dark', win98: 'Classic Win98 Theme' }
+      : { sys: '跟随系统', light: '浅色', dark: '深色', win98: '经典 Win98 主题' };
+
+    const groups = document.querySelectorAll('[data-slot="toggle-group"]');
+    for (let i = 0; i < groups.length; i++) {
+      const group = groups[i];
+      const slots = classifyNativeThemeBtns(group);
+      if (!slots) continue;
+
+      const { sysBtn, lightBtn, darkBtn } = slots;
+      if (sysBtn.getAttribute('aria-label') !== labels.sys) sysBtn.setAttribute('aria-label', labels.sys);
+      if (lightBtn.getAttribute('aria-label') !== labels.light) lightBtn.setAttribute('aria-label', labels.light);
+      if (darkBtn.getAttribute('aria-label') !== labels.dark) darkBtn.setAttribute('aria-label', labels.dark);
+
+      for (const nativeBtn of [sysBtn, lightBtn, darkBtn]) {
+        if (!nativeBtn.__ag_kit_native_exit_bound) {
+          nativeBtn.__ag_kit_native_exit_bound = true;
+          nativeBtn.addEventListener(
+            'click',
+            () => {
+              if (!window.__ag_kit_internal_light_click) {
+                setKitTheme('native');
+              }
+            },
+            true
+          );
         }
       }
-    } catch (e) {}
-  }
 
-  function applyNativeModeAdapter() {
-    if (hasV6Widgets()) {
-      if (!window.__ag_kit_native_init_done) {
-        window.__ag_kit_native_init_done = true;
-        try {
-          if (Storage.prototype.getItem.call(localStorage, 'theme-color-flavor') !== 'native') {
-            Storage.prototype.setItem.call(localStorage, 'theme-color-flavor', 'native');
-            window.__ag_runtime_light_preset = 'native';
-            if (typeof window.__ag_sync_preset_fn === 'function') {
-              window.__ag_sync_preset_fn();
+      let win98Btn = group.querySelector(`button[${WIN98_BTN_ATTR}="1"]`);
+      if (!win98Btn) {
+        win98Btn = document.createElement('button');
+        win98Btn.type = 'button';
+        win98Btn.setAttribute(WIN98_BTN_ATTR, '1');
+        win98Btn.className = lightBtn.className;
+        win98Btn.textContent = '98';
+        win98Btn.title = labels.win98;
+        win98Btn.setAttribute('aria-label', labels.win98);
+        win98Btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (detectNativeDarkMode()) {
+            window.__ag_kit_internal_light_click = true;
+            try {
+              lightBtn.click();
+            } finally {
+              window.__ag_kit_internal_light_click = false;
             }
           }
-        } catch (e) {}
+          setKitTheme('win98');
+        });
+        group.appendChild(win98Btn);
+      } else {
+        win98Btn.title = labels.win98;
+        win98Btn.setAttribute('aria-label', labels.win98);
       }
-      return;
     }
-
-    stripThemeKeepMetricsCss();
-    disableWarmNightButton();
-    syncNativeModeOnly();
-    restoreNativeSurfaces();
-
-    window.__ag_sync_preset_fn = syncNativeModeOnly;
-    window.__ag_set_host_dark_preset = () => {};
-    if (ctx && typeof ctx === 'object') {
-      ctx.syncPreset = syncNativeModeOnly;
-    }
+    syncWin98ButtonState();
   }
-
-  removeStaleTopCapsule();
-  applyNativeModeAdapter();
-
-  // 5. 常驻注入最小样式 <style id="ag-kit-fuzzy-i18n-style">（v6.0+ 在 native 模式下会禁用 user/custom.css）
-  const FUZZY_STYLE_ID = 'ag-kit-fuzzy-i18n-style';
-  const FUZZY_STYLE_CSS = `
-[data-testid="menu-option-description"][data-ag-desc-zh] > * {
-  display: none !important;
-}
-[data-testid="menu-option-description"][data-ag-desc-zh]::before {
-  content: attr(data-ag-desc-zh);
-}
-`.trim();
-
-  function ensureFuzzyI18nStyle() {
-    const target = document.head || document.documentElement;
-    if (!target) return;
-    let styleEl = document.getElementById(FUZZY_STYLE_ID);
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = FUZZY_STYLE_ID;
-      target.appendChild(styleEl);
-    }
-    if (styleEl.textContent !== FUZZY_STYLE_CSS) {
-      styleEl.textContent = FUZZY_STYLE_CSS;
-    }
-    if (styleEl.disabled) styleEl.disabled = false;
-  }
-
-  ensureFuzzyI18nStyle();
 
   // 6. 快捷指令 (/) 与提及菜单模糊搜索高亮态的描述中文无损同步
   const RE_CURLY_APOS = /[\u2018\u2019]/g;
@@ -363,57 +445,72 @@
       const descEl = descEls[i];
       const hasFuzzy = !!descEl.querySelector('[data-testid="fuzzy-match-highlight"]');
       if (!hasFuzzy) {
-        if (descEl.hasAttribute('data-ag-desc-zh')) {
-          descEl.removeAttribute('data-ag-desc-zh');
-        }
+        if (descEl.hasAttribute('data-ag-desc-zh')) descEl.removeAttribute('data-ag-desc-zh');
         continue;
       }
       const zh = lookupFuzzyDescZh(descEl.textContent);
       if (zh) {
-        if (descEl.getAttribute('data-ag-desc-zh') !== zh) {
-          descEl.setAttribute('data-ag-desc-zh', zh);
-        }
+        if (descEl.getAttribute('data-ag-desc-zh') !== zh) descEl.setAttribute('data-ag-desc-zh', zh);
       } else if (descEl.hasAttribute('data-ag-desc-zh')) {
         descEl.removeAttribute('data-ag-desc-zh');
       }
     }
   }
 
-  let typeaheadRafId = 0;
-  let typeaheadObserver = null;
-  function scheduleTypeaheadSync() {
-    if (typeaheadRafId) return;
-    typeaheadRafId = requestAnimationFrame(() => {
-      typeaheadRafId = 0;
-      syncTypeaheadFuzzyDescriptions();
+  let uiSyncRafId = 0;
+  let uiObserver = null;
+  function scheduleUiSync() {
+    if (uiSyncRafId) return;
+    uiSyncRafId = requestAnimationFrame(() => {
+      uiSyncRafId = 0;
+      stripAnthropicFontFaces();
+      syncKitCustomStyle();
+      if (document.getElementById('typeahead-menu') || document.querySelector('[data-mention-menu]')) {
+        syncTypeaheadFuzzyDescriptions();
+      }
+      if (document.querySelector('[data-slot="toggle-group"], [data-ag-theme-toggle-group]')) {
+        mountWin98AppearanceControl();
+      }
     });
   }
 
-  function mountTypeaheadFuzzyObserver() {
-    if (IS_SWARM_PLUGIN_FRAME || typeaheadObserver || !document.body || typeof MutationObserver !== 'function') {
+  function mountUiObserver() {
+    if (IS_SWARM_PLUGIN_FRAME || uiObserver || !document.body || typeof MutationObserver !== 'function') {
       return;
     }
-    typeaheadObserver = new MutationObserver(() => {
-      if (!document.getElementById('typeahead-menu') && !document.querySelector('[data-mention-menu]')) {
-        return;
+    uiObserver = new MutationObserver((mutations) => {
+      for (let i = 0; i < mutations.length; i++) {
+        const m = mutations[i];
+        if (m.target instanceof Element && m.target.id === KIT_CUSTOM_STYLE_ID) continue;
+        scheduleUiSync();
+        break;
       }
-      scheduleTypeaheadSync();
     });
-    typeaheadObserver.observe(document.body, {
+    uiObserver.observe(document.body, {
       childList: true,
       subtree: true,
       characterData: true,
     });
     syncTypeaheadFuzzyDescriptions();
+    mountWin98AppearanceControl();
   }
 
-  mountTypeaheadFuzzyObserver();
+  removeStaleAssets();
+  stripAnthropicFontFaces();
+  stripExtraChuanbanThemeArtifacts();
+  enforceChuanbanNativeBase();
+  syncKitCustomStyle();
+  applyKitTheme(getInitialKitTheme());
+  mountUiObserver();
 
   const onPostLoad = () => {
-    removeStaleTopCapsule();
-    applyNativeModeAdapter();
-    ensureFuzzyI18nStyle();
-    mountTypeaheadFuzzyObserver();
+    removeStaleAssets();
+    stripAnthropicFontFaces();
+    stripExtraChuanbanThemeArtifacts();
+    enforceChuanbanNativeBase();
+    syncKitCustomStyle();
+    applyKitTheme(getInitialKitTheme());
+    mountUiObserver();
   };
   if (document.readyState === 'loading') {
     window.addEventListener('DOMContentLoaded', onPostLoad, { once: true });
@@ -428,22 +525,23 @@
         window.removeEventListener('DOMContentLoaded', onPostLoad);
         window.removeEventListener('load', onPostLoad);
       } catch (e) {}
-      if (typeaheadObserver) {
+      if (uiObserver) {
         try {
-          typeaheadObserver.disconnect();
+          uiObserver.disconnect();
         } catch (e) {}
-        typeaheadObserver = null;
+        uiObserver = null;
       }
-      if (typeaheadRafId) {
+      if (uiSyncRafId) {
         try {
-          cancelAnimationFrame(typeaheadRafId);
+          cancelAnimationFrame(uiSyncRafId);
         } catch (e) {}
-        typeaheadRafId = 0;
+        uiSyncRafId = 0;
       }
       clearTypeaheadFuzzyAttrs();
-      removeStaleTopCapsule();
-      const fuzzyStyle = document.getElementById(FUZZY_STYLE_ID);
-      if (fuzzyStyle) fuzzyStyle.remove();
+      removeStaleAssets();
+      document.querySelectorAll(`button[${WIN98_BTN_ATTR}="1"]`).forEach((b) => b.remove());
+      const mirror = document.getElementById(KIT_CUSTOM_STYLE_ID);
+      if (mirror) mirror.remove();
     });
   }
 })();

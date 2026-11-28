@@ -12,6 +12,16 @@ function readJsonVersion(filePath) {
   }
 }
 
+function readKitTheme(filePath) {
+  try {
+    if (!existsSync(filePath)) return "native";
+    const obj = JSON.parse(readFileSync(filePath, "utf8").replace(/^\uFEFF/, ""));
+    return obj.kitTheme || "native";
+  } catch {
+    return "native";
+  }
+}
+
 export function collectKitStatus(paths = getDefaultPaths()) {
   const routerDir = join(paths.pluginsDir, "agy-skill-router");
   const pstackDir = join(paths.pluginsDir, "pstack");
@@ -34,6 +44,9 @@ export function collectKitStatus(paths = getDefaultPaths()) {
   const uiCoreVersion = uiCorePresent
     ? readJsonVersion(join(paths.themePatchDir, "core", "manifest.json"))
     : null;
+  const uiKitTheme = uiCustomPresent
+    ? readKitTheme(join(paths.themePatchDir, "user", "config.json"))
+    : "native";
 
   return {
     vaultSkillsCount: vaultCount,
@@ -62,8 +75,8 @@ export function collectKitStatus(paths = getDefaultPaths()) {
         version: uiCorePresent
           ? uiCustomPresent
             ? uiCoreVersion
-              ? `${uiCoreVersion}/native`
-              : "native-capsule"
+              ? `${uiCoreVersion}/${uiKitTheme}`
+              : uiKitTheme
             : uiCoreVersion
               ? `${uiCoreVersion}/core-only`
               : "core-only"
