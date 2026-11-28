@@ -858,14 +858,28 @@ html[data-ag-kit-theme="win98"]:root :is(
 }
 
 html[data-ag-kit-theme="win98"]:root :is(
+  [data-testid="overlay-scrollbar"],
+  [data-testid="overlay-scrollbar-thumb"],
+  [data-overlay-scrollbar-track],
   [role="scrollbar"],
   [data-slot="scroll-area-scrollbar"],
   [data-radix-scroll-area-scrollbar],
   .os-scrollbar
-):not(.monaco-editor *) {
+):not(.monaco-editor *):not(.pdf-sdk-root *) {
   display: none !important;
+  visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+html[data-ag-kit-theme="win98"]:root .scrollbar-none {
+  scrollbar-width: none !important;
+}
+
+html[data-ag-kit-theme="win98"]:root .scrollbar-none::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar,
