@@ -121,7 +121,13 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   const customCss = readFileSync(join(userDir, "custom.css"), "utf8");
   assert.ok(customCss.includes('data-ag-kit-theme="win98"'));
   assert.ok(customCss.includes("border-radius: 0 !important;"));
+  assert.ok(customCss.includes("border-radius: 7px !important;"));
   assert.ok(customCss.includes("#FFFFE1"));
+  assert.ok(customCss.includes(".agy-user-bubble::after"));
+  assert.ok(customCss.includes('[role="tooltip"]'));
+  assert.ok(customCss.includes("::-webkit-scrollbar-button:single-button"));
+  assert.ok(customCss.includes("scrollbar-width: auto !important;"));
+  assert.ok(customCss.includes(".monaco-scrollable-element > .scrollbar"));
   assert.ok(customCss.includes('[data-testid="title-menu-bar-item"]'));
   assert.ok(customCss.includes("background: transparent !important"));
   assert.ok(customCss.includes('[data-testid="window-control-minimize"]'));
@@ -135,7 +141,7 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   assert.ok(customCss.includes("data-ag-win98-icon"));
   assert.ok(customCss.includes("data:image/svg+xml"));
   const svgDataUris = [...customCss.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)];
-  assert.ok(svgDataUris.length >= 27, "expected at least 27 inline SVG Win98 icons");
+  assert.ok(svgDataUris.length >= 33, "expected at least 33 inline SVG Win98 icons/graphics");
   for (const [, body] of svgDataUris) {
     assert.equal(body.includes("#"), false, "SVG data URI must encode # as %23");
   }
@@ -155,6 +161,7 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   const customJs = readFileSync(customJsPath, "utf8");
   assert.ok(customJs.includes("IS_WINDOWS"));
   assert.ok(customJs.includes("syncWin98Icons"));
+  assert.ok(customJs.includes("model-selector-trigger"));
   assert.ok(customJs.includes("'pin'"));
   assert.ok(customJs.includes("'archive'"));
   assert.equal(customJs.includes("el.closest('[data-subtext]')"), false);

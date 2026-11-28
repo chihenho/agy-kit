@@ -310,7 +310,7 @@
     if (!el || !(el instanceof Element)) return true;
     if (
       el.closest(
-        '[data-ag-token-ui]:not(#ag-token-nav-btn), [data-ag-metrics-pill], #ag-live-metrics-pill, .ag-ctx-ring, [data-testid="custom-window-controls"], [data-markdown-root], .monaco-editor, .xterm'
+        '[data-ag-token-ui]:not(#ag-token-nav-btn), [data-ag-metrics-pill], #ag-live-metrics-pill, .ag-ctx-ring, [data-testid="custom-window-controls"], [data-testid="model-selector-trigger"], [data-testid="location-selector-trigger"], [data-testid="project-selector-trigger"], [data-testid="project-branch-picker"], [data-markdown-root], .monaco-editor, .xterm'
       )
     ) {
       return true;
@@ -462,7 +462,9 @@
 
       if (inComposer) {
         if (/语音|听写|麦克风|voice|dictat|mic/i.test(label)) return 'mic';
-        if (/发送|send/i.test(label)) return 'send';
+        if (!btn.hasAttribute('aria-haspopup') && !btn.hasAttribute('aria-expanded') && /发送|send/i.test(label)) {
+          return 'send';
+        }
         if (/极速|模式|fast|turbo|auto|safe|review|policy|permission/i.test(label)) return 'shield';
         if (label === '+' || /添加|附件|上下文|add|attach|upload|context/i.test(label)) return 'plus';
       } else {

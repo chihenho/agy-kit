@@ -152,8 +152,8 @@ html[data-ag-kit-theme="win98"] body :is(p, span, a, button, input, textarea, se
   text-shadow: none !important;
 }
 
-/* 纯正 Win98 0px 硬直角几何（含底下工具栏所有圆角/胶囊按钮，仅保留单选框、开关、头像图、进度环与导航圆点） */
-html[data-ag-kit-theme="win98"] :is(.rounded, [class*="rounded-"], button, [role="button"], [role="combobox"], input:not([type="radio"]):not([type="checkbox"]), textarea, select, [role="dialog"], [role="menu"], [role="listbox"], .agy-card, .agy-user-bubble, .agy-user-bubble *, .surface-composer, .surface-composer *, [id="antigravity.agentSidePanelInputBox"], [id="antigravity.agentSidePanelInputBox"] *, [data-testid="input-box-bottom-toolbar"], [data-testid="input-box-bottom-toolbar"] *, pre, code, .inline-pill):not(input[type="radio"]):not([role="switch"]):not([role="switch"] *):not(img):not([data-testid="conversation-navigator-turn"]):not([data-testid="conversation-navigator-turn"] *):not(.ag-ctx-ring):not(.ag-ctx-ring *):not([data-ag-update-nav-dot="1"]) {
+/* 纯正 Win98 0px 硬直角几何（含底下工具栏所有圆角/胶囊按钮；放行单选框、开关、头像图、进度环、导航圆点及气泡/提示框圆角） */
+html[data-ag-kit-theme="win98"] :is(.rounded, [class*="rounded-"], button, [role="button"], [role="combobox"], input:not([type="radio"]):not([type="checkbox"]), textarea, select, [role="dialog"], [role="menu"], [role="listbox"], .agy-card, .surface-composer, .surface-composer *, [id="antigravity.agentSidePanelInputBox"], [id="antigravity.agentSidePanelInputBox"] *, [data-testid="input-box-bottom-toolbar"], [data-testid="input-box-bottom-toolbar"] *, pre, code, .inline-pill):not(input[type="radio"]):not([role="switch"]):not([role="switch"] *):not(img):not([data-testid="conversation-navigator-turn"]):not([data-testid="conversation-navigator-turn"] *):not(.ag-ctx-ring):not(.ag-ctx-ring *):not([data-ag-update-nav-dot="1"]):not(.agy-user-bubble):not(.agy-user-bubble *):not([role="tooltip"]):not([role="tooltip"] *):not([data-slot*="tooltip"]):not([data-slot*="tooltip"] *):not([data-slot*="hover-card"]):not([data-slot*="hover-card"] *):not(#ag-live-metrics-tooltip):not(#ag-live-metrics-tooltip *):not(#ag-ta-tooltip):not(#ag-ta-tooltip *) {
   border-radius: 0 !important;
 }
 
@@ -381,12 +381,30 @@ html[data-ag-kit-theme="win98"] :is([data-markdown-root], [data-testid="user-mes
 }
 
 html[data-ag-kit-theme="win98"] .agy-user-bubble {
+  position: relative !important;
+  overflow: visible !important;
   background-color: #FFFFE1 !important;
   color: #000000 !important;
   border: 1px solid #000000 !important;
-  box-shadow: 2px 2px 0 #C0C0C0 !important;
-  border-radius: 0 !important;
-  padding: 6px 10px !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.26)) !important;
+  padding: 7px 11px !important;
+  margin-bottom: 10px !important;
+}
+
+html[data-ag-kit-theme="win98"] .agy-user-bubble::after {
+  content: "" !important;
+  position: absolute !important;
+  right: 12px !important;
+  bottom: -8px !important;
+  width: 15px !important;
+  height: 8px !important;
+  pointer-events: none !important;
+  background-repeat: no-repeat !important;
+  background-size: 15px 8px !important;
+  image-rendering: pixelated !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='8' viewBox='0 0 15 8' shape-rendering='crispEdges'%3E%3Crect x='1' y='0' width='1' height='1' fill='%23000000'/%3E%3Crect x='2' y='0' width='11' height='1' fill='%23FFFFE1'/%3E%3Crect x='13' y='0' width='1' height='1' fill='%23000000'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23000000'/%3E%3Crect x='3' y='1' width='9' height='1' fill='%23FFFFE1'/%3E%3Crect x='12' y='1' width='1' height='1' fill='%23000000'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23000000'/%3E%3Crect x='4' y='2' width='7' height='1' fill='%23FFFFE1'/%3E%3Crect x='11' y='2' width='1' height='1' fill='%23000000'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23000000'/%3E%3Crect x='5' y='3' width='5' height='1' fill='%23FFFFE1'/%3E%3Crect x='10' y='3' width='1' height='1' fill='%23000000'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23000000'/%3E%3Crect x='6' y='4' width='3' height='1' fill='%23FFFFE1'/%3E%3Crect x='9' y='4' width='1' height='1' fill='%23000000'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23000000'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%23FFFFE1'/%3E%3Crect x='8' y='5' width='1' height='1' fill='%23000000'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
 }
 
 html[data-ag-kit-theme="win98"] .agy-user-bubble > div,
@@ -395,7 +413,6 @@ html[data-ag-kit-theme="win98"] .agy-user-bubble [data-testid="user-message-cont
   background-color: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  border-radius: 0 !important;
 }
 
 /* 代码块与行内代码（保留 Monaco / xterm 原生语法配色） */
@@ -521,11 +538,71 @@ html[data-ag-kit-theme="win98"] :is(#ag-live-metrics-pill, .ag-live-metrics-pill
   stroke: #A01818 !important;
 }
 
+/* Win98 经典圆角淡黄阴影提示气泡（InfoBk #FFFFE1 + 1px 黑框 + 7px 圆角 + 硬阴影） */
+html[data-ag-kit-theme="win98"] :is(
+  #ag-live-metrics-tooltip,
+  #ag-ta-tooltip,
+  [role="tooltip"],
+  [data-slot="tooltip-content"],
+  [data-slot="tooltip-popup"],
+  [data-tooltip-popup],
+  [data-slot="hover-card-content"],
+  [data-hover-card-popup],
+  [data-side]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input)),
+  [data-popup]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input))
+) {
+  background-color: #FFFFE1 !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  border-radius: 7px !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28) !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(
+  #ag-live-metrics-tooltip,
+  #ag-ta-tooltip,
+  [role="tooltip"],
+  [data-slot="tooltip-content"],
+  [data-slot="tooltip-popup"],
+  [data-tooltip-popup],
+  [data-slot="hover-card-content"],
+  [data-hover-card-popup],
+  [data-side]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input)),
+  [data-popup]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input))
+) > div {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(
+  [role="tooltip"],
+  [data-slot="tooltip-content"],
+  [data-slot="tooltip-popup"],
+  [data-tooltip-popup],
+  [data-slot="hover-card-content"],
+  [data-hover-card-popup],
+  [data-side]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input)),
+  [data-popup]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input))
+) :is(p, span, div) {
+  color: #000000 !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(
+  [role="tooltip"],
+  [data-slot="tooltip-content"],
+  [data-slot="tooltip-popup"],
+  [data-tooltip-popup],
+  [data-slot="hover-card-content"],
+  [data-hover-card-popup],
+  [data-side]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input)),
+  [data-popup]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input))
+) :is([class*="text-muted"], [class*="text-secondary"], .text-muted-foreground) {
+  color: #444444 !important;
+}
+
 html[data-ag-kit-theme="win98"] #ag-live-metrics-tooltip {
-  background-color: var(--win98-tooltip) !important;
-  color: var(--win98-ink) !important;
-  border: 1px solid #404040 !important;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.22) !important;
   font-family: var(--win98-font-mono) !important;
 }
 
@@ -666,19 +743,156 @@ html[data-ag-kit-theme="win98"] {
   --ag-ta-c6: #A01818;
 }
 
-/* 经典 12px Win98 滚动条 */
-html[data-ag-kit-theme="win98"] ::-webkit-scrollbar {
-  width: 12px !important;
-  height: 12px !important;
+/* 经典 16px Win98 点阵棋盘底轨 + 3D 双斜边滑块 + 实体箭头按钮滚动条 */
+html[data-ag-kit-theme="win98"]:root :is(
+  [data-testid="conversation-view"],
+  [data-testid="conversation-list-sidebar"],
+  [data-ag-native-settings-scroll],
+  [data-radix-scroll-area-viewport],
+  [data-slot="scroll-area-viewport"],
+  .os-viewport,
+  [class*="overflow-y-auto"],
+  [class*="overflow-auto"],
+  [class*="overflow-x-auto"],
+  [class*="overflow-scroll"],
+  .overlay-scrollbars [class*="overflow-y-auto"],
+  .overlay-scrollbars [class*="overflow-auto"],
+  .overlay-scrollbars [class*="overflow-x-auto"],
+  .overlay-scrollbars [class*="overflow-scroll"],
+  #ag-token-analytics-panel .ag-ta-table-wrap,
+  #ag-token-analytics-panel .ag-ta-hm-scroll,
+  pre,
+  textarea
+):not(.monaco-editor):not(.monaco-editor *) {
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
 }
 
-html[data-ag-kit-theme="win98"] ::-webkit-scrollbar-track {
-  background: #E4E1D9 !important;
+html[data-ag-kit-theme="win98"]:root :is(
+  [role="scrollbar"],
+  [data-slot="scroll-area-scrollbar"],
+  [data-radix-scroll-area-scrollbar],
+  .os-scrollbar
+):not(.monaco-editor *) {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
-html[data-ag-kit-theme="win98"] ::-webkit-scrollbar-thumb {
-  background: #D4D0C8 !important;
-  box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #8E8B83 !important;
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar,
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel :is(.ag-ta-table-wrap, .ag-ta-hm-scroll)::-webkit-scrollbar {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  background-color: #D4D0C8 !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-track,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-track,
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-track-piece,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-track-piece,
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel :is(.ag-ta-table-wrap, .ag-ta-hm-scroll)::-webkit-scrollbar-track,
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel :is(.ag-ta-table-wrap, .ag-ta-hm-scroll)::-webkit-scrollbar-track-piece {
+  background-color: #FFFFFF !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' viewBox='0 0 2 2'%3E%3Crect width='1' height='1' fill='%23D4D0C8'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23D4D0C8'/%3E%3C/svg%3E") !important;
+  background-repeat: repeat !important;
+  image-rendering: pixelated !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-thumb,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-thumb,
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel :is(.ag-ta-table-wrap, .ag-ta-hm-scroll)::-webkit-scrollbar-thumb {
+  background-color: #D4D0C8 !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: inset 1px 1px 0 #DFDFDF, inset -1px -1px 0 #000000, inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #808080 !important;
+  min-height: 24px !important;
+  min-width: 24px !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-thumb:hover,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-thumb:hover,
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel :is(.ag-ta-table-wrap, .ag-ta-hm-scroll)::-webkit-scrollbar-thumb:hover {
+  background-color: #DFDCD4 !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-thumb:active,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-thumb:active,
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel :is(.ag-ta-table-wrap, .ag-ta-hm-scroll)::-webkit-scrollbar-thumb:active {
+  background-color: #C8C4BC !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-corner,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-corner,
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel :is(.ag-ta-table-wrap, .ag-ta-hm-scroll)::-webkit-scrollbar-corner {
+  background-color: #D4D0C8 !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-button:double-button,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-button:double-button {
+  display: none !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-button:single-button,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-button:single-button,
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel :is(.ag-ta-table-wrap, .ag-ta-hm-scroll)::-webkit-scrollbar-button:single-button {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  background-color: #D4D0C8 !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 16px 16px !important;
+  image-rendering: pixelated !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 1px 1px 0 #DFDFDF, inset -1px -1px 0 #000000, inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #808080 !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-button:single-button:hover,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-button:single-button:hover {
+  background-color: #DFDCD4 !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-button:single-button:active,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-button:single-button:active {
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #808080 !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-button:single-button:vertical:decrement,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='7' y='5' width='2' height='1' fill='%23000000'/%3E%3Crect x='6' y='6' width='4' height='1' fill='%23000000'/%3E%3Crect x='5' y='7' width='6' height='1' fill='%23000000'/%3E%3Crect x='4' y='8' width='8' height='1' fill='%23000000'/%3E%3Crect x='3' y='9' width='10' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-button:single-button:vertical:increment,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='3' y='6' width='10' height='1' fill='%23000000'/%3E%3Crect x='4' y='7' width='8' height='1' fill='%23000000'/%3E%3Crect x='5' y='8' width='6' height='1' fill='%23000000'/%3E%3Crect x='6' y='9' width='4' height='1' fill='%23000000'/%3E%3Crect x='7' y='10' width='2' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-button:single-button:horizontal:decrement,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='7' width='1' height='2' fill='%23000000'/%3E%3Crect x='6' y='6' width='1' height='4' fill='%23000000'/%3E%3Crect x='7' y='5' width='1' height='6' fill='%23000000'/%3E%3Crect x='8' y='4' width='1' height='8' fill='%23000000'/%3E%3Crect x='9' y='3' width='1' height='10' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+html[data-ag-kit-theme="win98"]:root *::-webkit-scrollbar-button:single-button:horizontal:increment,
+html[data-ag-kit-theme="win98"]:root .overlay-scrollbars *::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='6' y='3' width='1' height='10' fill='%23000000'/%3E%3Crect x='7' y='4' width='1' height='8' fill='%23000000'/%3E%3Crect x='8' y='5' width='1' height='6' fill='%23000000'/%3E%3Crect x='9' y='6' width='1' height='4' fill='%23000000'/%3E%3Crect x='10' y='7' width='1' height='2' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+html[data-ag-kit-theme="win98"] .monaco-scrollable-element > .scrollbar {
+  background-color: #FFFFFF !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' viewBox='0 0 2 2'%3E%3Crect width='1' height='1' fill='%23D4D0C8'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23D4D0C8'/%3E%3C/svg%3E") !important;
+  background-repeat: repeat !important;
+  image-rendering: pixelated !important;
+}
+
+html[data-ag-kit-theme="win98"] .monaco-scrollable-element > .scrollbar > .slider {
+  background-color: #D4D0C8 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 1px 1px 0 #DFDFDF, inset -1px -1px 0 #000000, inset 2px 2px 0 #FFFFFF, inset -2px -2px 0 #808080 !important;
 }
 
 /* ==========================================================================
