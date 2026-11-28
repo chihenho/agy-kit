@@ -79,10 +79,10 @@ export function collectKitStatus(paths = getDefaultPaths()) {
         ? "skill-only"
         : null;
 
-  const colabBin = process.platform === "win32" ? null : findExecutable(["colab"], extraDirs);
+  const colabBin = findExecutable(["colab"], extraDirs);
   const hasVaultColab = existsSync(join(paths.vaultDir, "colab-operator", "SKILL.md"));
   const hasInstalledColab = existsSync(join(paths.configDir, "skills", "colab-operator", "SKILL.md"));
-  const colabRawVer = getCommandVersion(colabBin);
+  const colabRawVer = getCommandVersion(colabBin, ["version"]);
   const colabSemver = colabRawVer?.match(/(\d+\.\d+\.\d+)/)?.[1] || "cli";
   const colabVersion = colabBin
     ? `${colabSemver}${hasVaultColab ? "+vault" : hasInstalledColab ? "+skill" : ""}`

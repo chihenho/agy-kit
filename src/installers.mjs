@@ -655,14 +655,21 @@ function installColab(opts, paths) {
   const subpaths = ["skills/colab-operator"];
   const skills = sparseSyncRepoSkills(REPOS.colab, repoDir, subpaths, target.dir, Boolean(opts.dryRun));
 
-  if (process.platform === "win32") {
+  const extraDirs =
+    process.platform === "win32"
+      ? [paths.localBinDir]
+      : [paths.localBinDir, "/opt/homebrew/bin", "/usr/local/bin"];
+  let colabBin = findExecutable(["colab"], extraDirs);
+  const uvBin = findExecutable(["uv"], extraDirs);
+
+  if (process.platform === "win32" && !colabBin) {
     if (!opts.dryRun) {
       console.log(`Synced colab skills (${target.mode}): ${skills.join(", ")}`);
     }
     console.log(
       opts.lang === "zh"
-        ? "提示：google-colab-cli 原生仅支持 macOS / Linux（Windows 需在 WSL2 中安装）。如需启用命令行调度，可在 WSL2 内执行：\n  uv tool install --python \">=3.12\" google-colab-cli --with keyrings.alt && colab --auth=oauth2"
-        : "Note: google-colab-cli supports macOS / Linux (WSL2 on Windows). To install the CLI inside WSL2, run:\n  uv tool install --python \">=3.12\" google-colab-cli --with keyrings.alt && colab --auth=oauth2"
+        ? "提示：google-colab-cli 官方主要支持 macOS / Linux（Windows 如需命令行调度，推荐在 WSL2 中安装）：\n  uv tool install --python \">=3.12\" google-colab-cli --with keyrings.alt && colab usage"
+        : "Note: google-colab-cli officially targets macOS / Linux (WSL2 recommended on Windows). To install the CLI inside WSL2, run:\n  uv tool install --python \">=3.12\" google-colab-cli --with keyrings.alt && colab usage"
     );
     return {
       id: "colab",
@@ -673,10 +680,6 @@ function installColab(opts, paths) {
       dryRun: Boolean(opts.dryRun),
     };
   }
-
-  const extraDirs = [paths.localBinDir, "/opt/homebrew/bin", "/usr/local/bin"];
-  let colabBin = findExecutable(["colab"], extraDirs);
-  const uvBin = findExecutable(["uv"], extraDirs);
 
   if (opts.dryRun) {
     if (colabBin) {
@@ -699,7 +702,7 @@ function installColab(opts, paths) {
     );
     colabBin = findExecutable(["colab"], extraDirs);
   } else {
-    const ver = getCommandVersion(colabBin);
+    const ver = getCommandVersion(colabBin, ["version"]);
     console.log(`Detected existing colab: ${colabBin}${ver ? ` (${ver})` : ""}`);
     if (opts.isUpdate && uvBin) {
       try {
@@ -713,8 +716,8 @@ function installColab(opts, paths) {
   console.log(`Synced colab skills (${target.mode}): ${skills.join(", ")}`);
   console.log(
     opts.lang === "zh"
-      ? "提示：首次使用可执行 `colab --auth=oauth2` 完成登录（免 GCP 项目，直接消耗个人 Colab CU 算力）。"
-      : "Tip: run `colab --auth=oauth2` once to sign in (no GCP project required)."
+      ? "提示：首次使用可执行 `colab usage`（默认即为 `--auth=oauth2`，免 GCP 项目，直接按提示粘贴浏览器授权码）。"
+      : "Tip: run `colab usage` once (`--auth=oauth2` is the default; no GCP project required) and paste the browser auth code."
   );
 
   return {

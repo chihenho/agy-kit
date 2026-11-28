@@ -53,7 +53,7 @@ npx -y agy-kit install --profile full --dry-run
 
 > 提示：
 > - `gflow`：已部署时自动保留 `~/.gemini/config/mcp_config.json` 原有配置不覆盖；首次使用执行 `gflow auth login --browser chrome`。
-> - `colab`：`macOS / Linux` 自动通过 `uv` 安装并提示执行 `colab --auth=oauth2`；`Windows` 原生暂不支持该 CLI，仅同步 `colab-operator` 技能并提示可在 WSL2 内安装。
+> - `colab`：`macOS / Linux` 自动通过 `uv` 安装，首次执行 `colab usage` 即可触发 OAuth2 登录（免 GCP 项目）；`Windows` 若已装 `colab.exe` 会自动识别，否则同步 `colab-operator` 技能并提示 WSL2 安装方式。
 
 ### 日常管理命令
 

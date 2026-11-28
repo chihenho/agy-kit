@@ -49,7 +49,7 @@ npx -y agy-kit install --profile full --dry-run
 
 > **Media & Colab first-time login notes**:
 > - `gflow`: run `gflow auth login --browser chrome` once to sign in to Google Flow (existing entries in `~/.gemini/config/mcp_config.json` are preserved untouched).
-> - `colab`: run `colab --auth=oauth2` once on macOS/Linux/WSL2 (no GCP project required). On native Windows, `agy-kit` syncs the `colab-operator` skill and prints the WSL2 install command.
+> - `colab`: run `colab usage` once (`--auth=oauth2` is the default; no GCP project required) and paste the browser auth code. On native Windows, `agy-kit` detects existing `colab.exe` or syncs the `colab-operator` skill with a WSL2 install note.
 
 ### Day-to-Day Commands
 
