@@ -120,9 +120,10 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
 
   const customCss = readFileSync(join(userDir, "custom.css"), "utf8");
   assert.ok(customCss.includes('data-ag-kit-theme="win98"'));
-  assert.ok(customCss.includes("SimSun"));
-  assert.ok(customCss.includes("Monaco"));
+  assert.ok(customCss.includes("Tahoma"));
   assert.ok(customCss.includes("Geneva"));
+  assert.ok(customCss.includes("Monaco"));
+  assert.ok(customCss.includes("Lucida Console"));
   assert.equal(/Anthropic\s+(?:Serif|Mono)/i.test(customCss), false);
 
   const customJsPath = join(userDir, "custom.js");

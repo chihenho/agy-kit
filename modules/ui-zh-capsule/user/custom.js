@@ -250,10 +250,10 @@
       const setOverlay = window.electronNative?.setTitleBarOverlay;
       if (typeof setOverlay === 'function') {
         const bgHex = isWin98
-          ? '#000080'
+          ? '#D4D0C8'
           : resolveCssVarHex6('--sidebar', targetEl, isDark ? '#131313' : '#FAFAFA');
         const fgHex = isWin98
-          ? '#FFFFFF'
+          ? '#1A1A1A'
           : resolveCssVarHex6('--foreground', targetEl, isDark ? '#FAFAFA' : '#383A42');
         Promise.resolve(setOverlay({ color: bgHex, symbolColor: fgHex })).catch(() => {});
       }
@@ -263,7 +263,7 @@
       const setThemeColor = window.electronNative?.wcvBrowser?.setThemeColor;
       if (typeof setThemeColor === 'function') {
         const bgHex = isWin98
-          ? '#C0C0C0'
+          ? '#FAF9F6'
           : resolveCssVarHex6('--background', targetEl, isDark ? '#131313' : '#FAFAFA');
         Promise.resolve(setThemeColor(bgHex)).catch(() => {});
       }
