@@ -59,20 +59,20 @@ html[data-ag-kit-theme="win98"] {
   --win98-face-btn: #DCD8D0;
   --win98-face-hi: #E8E5DE;
   --win98-face-lo: #C8C4BC;
-  --win98-paper: #FAF9F6;
+  --win98-paper: #FFFFFF;
   --win98-white: #FFFFFF;
   --win98-shadow: #808080;
   --win98-border-soft: #ACA899;
   --win98-dk-shadow: #404040;
-  --win98-navy: #0A246A;
+  --win98-navy: #000080;
   --win98-navy-hi: #1D4A9A;
   --win98-teal: #008080;
-  --win98-ink: #1A1A1A;
+  --win98-ink: #000000;
   --win98-muted: #5A5750;
   --win98-tooltip: #FFFFE1;
 
-  --win98-raised-sm: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #8E8B83;
-  --win98-sunken-sm: inset 1px 1px 0 #ACA899, inset -1px -1px 0 #FFFFFF;
+  --win98-raised-sm: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #808080;
+  --win98-sunken-sm: inset 1px 1px 0 #808080, inset -1px -1px 0 #FFFFFF;
   --win98-window: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040, inset 2px 2px 0 #E6E3DC, inset -2px -2px 0 #8E8B83;
 }
 
@@ -95,47 +95,47 @@ html[data-ag-kit-theme="win98"] :root {
   --default-mono-font-family: var(--win98-font-mono) !important;
   --sdk-font-family-mono: var(--win98-font-mono) !important;
 
-  /* 读屏主画布采用明亮纸色，彻底消除对话底部的灰雾渐变带 */
-  --background: #FAF9F6 !important;
-  --content: #FAF9F6 !important;
+  /* 纯白 Win98 文档画布，彻底消除底部灰雾渐变带 */
+  --background: #FFFFFF !important;
+  --content: #FFFFFF !important;
   --card: #FFFFFF !important;
 
-  /* 窗体边缘 Chrome 保持暖银灰 D4D0C8 + 深蓝点缀 0A246A */
+  /* 窗体边缘 Chrome 保持暖银灰 D4D0C8 + 经典深蓝 000080 */
   --sidebar: #D4D0C8 !important;
   --shell: #D4D0C8 !important;
-  --sidebar-secondary: #0A246A !important;
+  --sidebar-secondary: #000080 !important;
   --sidebar-muted: #C8C4BC !important;
   --sidebar-border: #ACA899 !important;
   --border: #C4C0B8 !important;
   --card-border: #B8B4AC !important;
   --card-edge: #B8B4AC !important;
   --sash-line: #ACA899 !important;
-  --foreground: #1A1A1A !important;
+  --foreground: #000000 !important;
   --secondary: #E6E3DC !important;
-  --secondary-foreground: #222222 !important;
+  --secondary-foreground: #000000 !important;
   --muted: #E6E3DC !important;
   --muted-foreground: #5A5750 !important;
   --placeholder: #706D65 !important;
-  --primary: #0A246A !important;
+  --primary: #000080 !important;
   --primary-foreground: #FFFFFF !important;
-  --link: #0A246A !important;
-  --color-link: #0A246A !important;
-  --cta: #0A246A !important;
+  --link: #000080 !important;
+  --color-link: #000080 !important;
+  --cta: #000080 !important;
   --cta-foreground: #FFFFFF !important;
   --success: #008000 !important;
   --warning: #9A7400 !important;
   --error: #A01818 !important;
-  --bg-selection: rgba(10, 36, 106, 0.22) !important;
-  --editor-selection-background: rgba(10, 36, 106, 0.22) !important;
+  --bg-selection: rgba(0, 0, 128, 0.22) !important;
+  --editor-selection-background: rgba(0, 0, 128, 0.22) !important;
   --onyx-frame: #D4D0C8 !important;
   --onyx-well: #E4E1D9 !important;
   --onyx-raised: #FFFFFF !important;
-  --onyx-selected: #0A246A !important;
+  --onyx-selected: #000080 !important;
   --glass: #D4D0C8 !important;
   --glass-border: #9E9B93 !important;
-  --code-foreground: #1A1A1A !important;
-  --nux-focus-ring: #0A246A !important;
-  --focus-ring-color: #0A246A !important;
+  --code-foreground: #000000 !important;
+  --nux-focus-ring: #000080 !important;
+  --focus-ring-color: #000080 !important;
 }
 
 /* 字体绑定（保持 HiDPI 中文清晰；严格放行图标字体与 SVG） */
@@ -145,9 +145,9 @@ html[data-ag-kit-theme="win98"] body :is(p, span, a, button, input, textarea, se
   font-variation-settings: normal !important;
 }
 
-/* 利落 2px 微直角几何（含方向圆角如 rounded-tl-xl，显式保留开关与圆形滚动点） */
-html[data-ag-kit-theme="win98"] :is(.rounded, [class*="rounded-"], button, input:not([type="radio"]):not([type="checkbox"]), textarea, select, [role="dialog"], [role="menu"], [role="listbox"], .agy-card, .agy-user-bubble, .surface-composer-card, pre, code, .inline-pill):not(.rounded-full):not([role="switch"]):not([role="switch"] *) {
-  border-radius: 2px !important;
+/* 纯正 Win98 0px 硬直角几何（含底下工具栏所有圆角/胶囊按钮，仅保留单选框、开关、头像图、进度环与导航圆点） */
+html[data-ag-kit-theme="win98"] :is(.rounded, [class*="rounded-"], button, [role="button"], [role="combobox"], input:not([type="radio"]):not([type="checkbox"]), textarea, select, [role="dialog"], [role="menu"], [role="listbox"], .agy-card, .agy-user-bubble, .agy-user-bubble *, .surface-composer, .surface-composer *, [id="antigravity.agentSidePanelInputBox"], [id="antigravity.agentSidePanelInputBox"] *, [data-testid="input-box-bottom-toolbar"], [data-testid="input-box-bottom-toolbar"] *, pre, code, .inline-pill):not(input[type="radio"]):not([role="switch"]):not([role="switch"] *):not(img):not([data-testid="conversation-navigator-turn"]):not([data-testid="conversation-navigator-turn"] *):not(.ag-ctx-ring):not(.ag-ctx-ring *):not([data-ag-update-nav-dot="1"]) {
+  border-radius: 0 !important;
 }
 
 /* 主画布与侧栏底色（严格保护 WebContentsView 浏览器打孔） */
@@ -168,7 +168,7 @@ html[data-ag-kit-theme="win98"] aside.bg-sidebar {
 }
 
 /* --- 左侧栏 3D Win98 按钮感（+ 新建对话、自动化任务、技能与自定义、系统设置及顶栏工具钮） --- */
-html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *) {
+html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="title-menu-bar"] *):not([data-testid="title-menu-bar-item"]):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *) {
   background-color: var(--win98-face-btn) !important;
   color: var(--win98-ink) !important;
   border: 1px solid #8E8B83 !important;
@@ -176,11 +176,11 @@ html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .
   transition: background-color 80ms ease;
 }
 
-html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *):hover {
+html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="title-menu-bar"] *):not([data-testid="title-menu-bar-item"]):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *):hover {
   background-color: var(--win98-face-hi) !important;
 }
 
-html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *):active {
+html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="title-menu-bar"] *):not([data-testid="title-menu-bar-item"]):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *):active {
   box-shadow: var(--win98-sunken-sm) !important;
   transform: translate(1px, 1px);
 }
@@ -255,14 +255,35 @@ html[data-ag-kit-theme="win98"] :is(.agy-titlebar, body > div header:not([role="
   box-shadow: var(--win98-sunken-sm) !important;
 }
 
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar"] :is(button, a, [role="menuitem"], [data-testid="title-menu-bar-item"]),
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: var(--win98-ink) !important;
+  transform: none !important;
+  border-radius: 0 !important;
+}
+
 html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"]:hover,
-html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"][data-state="open"] {
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"][data-state="open"],
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"][aria-expanded="true"],
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar"] button:hover,
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar"] button[data-state="open"],
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar"] button[aria-expanded="true"] {
   background-color: var(--win98-navy) !important;
+  border-color: var(--win98-navy) !important;
+  box-shadow: none !important;
   color: #FFFFFF !important;
 }
 
 html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"]:hover *,
-html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"][data-state="open"] * {
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"][data-state="open"] *,
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"][aria-expanded="true"] *,
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar"] button:hover *,
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar"] button[data-state="open"] *,
+html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar"] button[aria-expanded="true"] * {
   color: #FFFFFF !important;
 }
 
@@ -281,11 +302,11 @@ html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] button sv
   color: var(--win98-ink) !important;
 }
 
-/* 对话读屏白纸工作区、单层利落用户气泡、行内代码与表格 */
+/* 对话读屏白纸工作区与 Win98 经典 InfoBk (#FFFFE1) 记事便签消息盒 */
 html[data-ag-kit-theme="win98"] [data-testid="conversation-view"],
 html[data-ag-kit-theme="win98"] [data-testid="side-question-tab-conversation"] {
   background-color: var(--win98-paper) !important;
-  box-shadow: none !important;
+  box-shadow: inset 1px 1px 0 #808080 !important;
 }
 
 html[data-ag-kit-theme="win98"] :is([data-markdown-root], [data-testid="user-message-content"], .agy-user-bubble, .prose, .markdown, article) :is(p, li, blockquote, h1, h2, h3, h4, h5, h6, td, th) {
@@ -295,11 +316,10 @@ html[data-ag-kit-theme="win98"] :is([data-markdown-root], [data-testid="user-mes
 }
 
 html[data-ag-kit-theme="win98"] .agy-user-bubble {
-  background-color: #EDF1F7 !important;
-  color: var(--win98-ink) !important;
-  border: 1px solid #C6D0DF !important;
-  border-left: 3px solid var(--win98-navy) !important;
-  box-shadow: none !important;
+  background-color: #FFFFE1 !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  box-shadow: 2px 2px 0 #C0C0C0 !important;
   border-radius: 0 !important;
   padding: 6px 10px !important;
 }
@@ -310,6 +330,7 @@ html[data-ag-kit-theme="win98"] .agy-user-bubble [data-testid="user-message-cont
   background-color: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
+  border-radius: 0 !important;
 }
 
 /* 代码块与行内代码（保留 Monaco / xterm 原生语法配色） */
@@ -367,7 +388,7 @@ html[data-ag-kit-theme="win98"] :is(#antigravity\.agentSidePanelInputBox, [id="a
   color: var(--win98-ink) !important;
   border: 1px solid #8E8B83 !important;
   box-shadow: inset 1px 1px 0 #ACA899, inset -1px -1px 0 #FFFFFF !important;
-  border-radius: 1px !important;
+  border-radius: 0 !important;
 }
 
 html[data-ag-kit-theme="win98"] [data-lexical-editor="true"] {
@@ -375,11 +396,12 @@ html[data-ag-kit-theme="win98"] [data-lexical-editor="true"] {
   color: var(--win98-ink) !important;
 }
 
-html[data-ag-kit-theme="win98"] :is([id="antigravity.agentSidePanelInputBox"] button, button[data-testid="input-cancel-button"]):not([role="switch"]):not([data-testid="send-button"]):not(.agy-send-button) {
+html[data-ag-kit-theme="win98"] :is([id="antigravity.agentSidePanelInputBox"] button, button[data-testid="input-cancel-button"], button[data-testid="voice-start-button"]):not([role="switch"]):not([data-testid="send-button"]):not(.agy-send-button) {
   background-color: var(--win98-face) !important;
   color: var(--win98-ink) !important;
-  border: 1px solid #8E8B83 !important;
+  border: 1px solid #808080 !important;
   box-shadow: var(--win98-raised-sm) !important;
+  border-radius: 0 !important;
 }
 
 html[data-ag-kit-theme="win98"] [id="antigravity.agentSidePanelInputBox"] button:not([role="switch"]):not([data-testid="send-button"]):not(.agy-send-button):hover {
@@ -392,13 +414,14 @@ html[data-ag-kit-theme="win98"] :is([id="antigravity.agentSidePanelInputBox"] bu
 }
 
 html[data-ag-kit-theme="win98"] :is(button[data-testid="send-button"], .agy-send-button) {
-  background-color: var(--win98-navy) !important;
+  background-color: #000080 !important;
   color: #FFFFFF !important;
-  border: 1px solid #06184A !important;
-  box-shadow: inset 1px 1px 0 #3B60B8, inset -1px -1px 0 #06184A !important;
+  border: 1px solid #000040 !important;
+  box-shadow: inset 1px 1px 0 #5C8CE6, inset -1px -1px 0 #000040 !important;
+  border-radius: 0 !important;
 }
 
-html[data-ag-kit-theme="win98"] :is(button[data-testid="send-button"], .agy-send-button) :is(span, svg, path) {
+html[data-ag-kit-theme="win98"] :is(button[data-testid="send-button"], .agy-send-button) :is(span, svg, path):not([data-ag-win98-icon]) {
   color: #FFFFFF !important;
   fill: #FFFFFF !important;
 }
@@ -594,12 +617,13 @@ html[data-ag-kit-theme="win98"] ::-webkit-scrollbar-thumb {
 }
 
 /* ==========================================================================
-   4. Classic Windows 98 16x16 Pixel Icons (Windows-only)
+   4. Authentic Colorful 16-Color Windows 98 Pixel Icons (Windows-only)
    ========================================================================== */
 html[data-ag-kit-theme="win98"] svg:not([data-ag-win98-icon]):not([data-ag-token-ui]):not([role="img"]) {
   shape-rendering: crispEdges;
 }
 
+/* SVG 图标宿主 + 兜底选择器 */
 html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon],
 html[data-ag-kit-theme="win98"] [data-testid="settings-button"] svg,
 html[data-ag-kit-theme="win98"] #ag-token-nav-btn svg,
@@ -616,111 +640,203 @@ html[data-ag-kit-theme="win98"] [data-testid="voice-start-button"] svg {
   background-position: center !important;
   background-size: 16px 16px !important;
   image-rendering: pixelated !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  overflow: visible !important;
 }
 
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon] :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="settings-button"] svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] #ag-token-nav-btn svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-General"] svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Appearance"] svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Shortcuts"] svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Notifications"] svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Models"] svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Browser"] svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="send-button"] svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] .agy-send-button svg :is(path, rect, circle, line, polyline, polygon, ellipse),
-html[data-ag-kit-theme="win98"] [data-testid="voice-start-button"] svg :is(path, rect, circle, line, polyline, polygon, ellipse) {
+html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon] *,
+html[data-ag-kit-theme="win98"] [data-testid="settings-button"] svg *,
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn svg *,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-General"] svg *,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Appearance"] svg *,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Shortcuts"] svg *,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Notifications"] svg *,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Models"] svg *,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Browser"] svg *,
+html[data-ag-kit-theme="win98"] [data-testid="send-button"] svg *,
+html[data-ag-kit-theme="win98"] .agy-send-button svg *,
+html[data-ag-kit-theme="win98"] [data-testid="voice-start-button"] svg * {
   opacity: 0 !important;
   visibility: hidden !important;
 }
 
-/* folder: Classic Win98 Manila Folder */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="folder"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='2' y='2' width='5' height='2' fill='%23808000'/%3E%3Crect x='2' y='3' width='4' height='1' fill='%23FFFF80'/%3E%3Crect x='1' y='4' width='14' height='10' fill='%23000000'/%3E%3Crect x='2' y='4' width='12' height='1' fill='%23FFFF80'/%3E%3Crect x='2' y='5' width='12' height='8' fill='%23FFFF80'/%3E%3Crect x='1' y='6' width='14' height='7' fill='%23C0C000'/%3E%3Crect x='2' y='6' width='12' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='7' width='11' height='5' fill='%23FFFF80'/%3E%3Crect x='2' y='12' width='12' height='1' fill='%23808000'/%3E%3C/svg%3E") !important;
+/* Google Material Symbols / Codicon 图标字体宿主 + 兜底选择器 */
+html[data-ag-kit-theme="win98"] :is(span, i)[data-ag-win98-icon],
+html[data-ag-kit-theme="win98"] [data-testid="settings-sidebar"] :is(span, i)[data-ag-win98-icon],
+html[data-ag-kit-theme="win98"] [data-testid="settings-button"] :is(.google-symbols, [class*="material-symbols"], .codicon),
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn :is(.google-symbols, [class*="material-symbols"], .codicon),
+html[data-ag-kit-theme="win98"] [data-testid^="settings-nav-item-"] :is(.google-symbols, [class*="material-symbols"], .codicon),
+html[data-ag-kit-theme="win98"] [data-testid="send-button"] :is(.google-symbols, [class*="material-symbols"], .codicon),
+html[data-ag-kit-theme="win98"] .agy-send-button :is(.google-symbols, [class*="material-symbols"], .codicon),
+html[data-ag-kit-theme="win98"] [data-testid="voice-start-button"] :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  display: inline-block !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  text-indent: -9999px !important;
+  overflow: hidden !important;
+  vertical-align: middle !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 16px 16px !important;
+  image-rendering: pixelated !important;
 }
 
-/* new-doc: Classic Win98 Notepad Page + Plus */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="new-doc"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='2' y='1' width='9' height='14' fill='%23000000'/%3E%3Crect x='3' y='2' width='7' height='12' fill='%23FFFFFF'/%3E%3Crect x='9' y='2' width='3' height='3' fill='%23808080'/%3E%3Crect x='9' y='2' width='2' height='2' fill='%23D4D0C8'/%3E%3Crect x='4' y='5' width='5' height='1' fill='%23000080'/%3E%3Crect x='4' y='7' width='6' height='1' fill='%23808080'/%3E%3Crect x='4' y='9' width='4' height='1' fill='%23808080'/%3E%3Crect x='11' y='9' width='3' height='5' fill='%23008000'/%3E%3Crect x='10' y='10' width='5' height='3' fill='%23008000'/%3E%3Crect x='12' y='10' width='1' height='3' fill='%23FFFFFF'/%3E%3Crect x='11' y='11' width='3' height='1' fill='%23FFFFFF'/%3E%3C/svg%3E") !important;
+html[data-ag-kit-theme="win98"] :is(span, i)[data-ag-win98-icon]::before,
+html[data-ag-kit-theme="win98"] :is(span, i)[data-ag-win98-icon]::after,
+html[data-ag-kit-theme="win98"] [data-testid="settings-button"] :is(.google-symbols, [class*="material-symbols"], .codicon)::before,
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn :is(.google-symbols, [class*="material-symbols"], .codicon)::before,
+html[data-ag-kit-theme="win98"] [data-testid^="settings-nav-item-"] :is(.google-symbols, [class*="material-symbols"], .codicon)::before,
+html[data-ag-kit-theme="win98"] [data-testid="send-button"] :is(.google-symbols, [class*="material-symbols"], .codicon)::before,
+html[data-ag-kit-theme="win98"] .agy-send-button :is(.google-symbols, [class*="material-symbols"], .codicon)::before,
+html[data-ag-kit-theme="win98"] [data-testid="voice-start-button"] :is(.google-symbols, [class*="material-symbols"], .codicon)::before {
+  content: none !important;
+  display: none !important;
 }
 
-/* clock: Classic Win98 Timer / Scheduled Task */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="clock"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='4' y='1' width='8' height='14' fill='%23000000'/%3E%3Crect x='2' y='3' width='12' height='10' fill='%23000000'/%3E%3Crect x='1' y='5' width='14' height='6' fill='%23000000'/%3E%3Crect x='4' y='2' width='8' height='12' fill='%23C0C0C0'/%3E%3Crect x='2' y='4' width='12' height='8' fill='%23C0C0C0'/%3E%3Crect x='4' y='3' width='8' height='10' fill='%23FFFFFF'/%3E%3Crect x='3' y='5' width='10' height='6' fill='%23FFFFFF'/%3E%3Crect x='7' y='4' width='2' height='5' fill='%23000080'/%3E%3Crect x='8' y='7' width='3' height='2' fill='%23B00000'/%3E%3C/svg%3E") !important;
+/* folder: Bright Win98 16-Color Yellow Folder (shell32.dll style) */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="folder"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='6' height='2' fill='%23000000'/%3E%3Crect x='2' y='3' width='4' height='1' fill='%23FFFF00'/%3E%3Crect x='1' y='4' width='13' height='10' fill='%23000000'/%3E%3Crect x='2' y='4' width='11' height='2' fill='%23FFFF00'/%3E%3Crect x='2' y='4' width='11' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='6' width='12' height='7' fill='%23C0C000'/%3E%3Crect x='1' y='6' width='14' height='7' fill='%23000000'/%3E%3Crect x='2' y='6' width='12' height='6' fill='%23FFFF00'/%3E%3Crect x='2' y='6' width='12' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='11' width='12' height='1' fill='%23C0C000'/%3E%3Crect x='13' y='7' width='1' height='5' fill='%23808000'/%3E%3C/svg%3E") !important;
 }
 
-/* toolbox: Classic Win98 Toolbox / Briefcase */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="toolbox"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='2' width='6' height='2' fill='%23000000'/%3E%3Crect x='6' y='3' width='4' height='1' fill='%23C0C0C0'/%3E%3Crect x='1' y='4' width='14' height='10' fill='%23000000'/%3E%3Crect x='2' y='5' width='12' height='8' fill='%23B00000'/%3E%3Crect x='2' y='5' width='12' height='1' fill='%23FF6060'/%3E%3Crect x='2' y='8' width='12' height='1' fill='%23000000'/%3E%3Crect x='6' y='7' width='4' height='3' fill='%23FFFF00'/%3E%3Crect x='7' y='8' width='2' height='1' fill='%23808000'/%3E%3C/svg%3E") !important;
+/* new-folder: Yellow Folder + Red/Gold Sparkle */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="new-folder"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='3' width='6' height='2' fill='%23000000'/%3E%3Crect x='2' y='4' width='4' height='1' fill='%23FFFF00'/%3E%3Crect x='1' y='5' width='13' height='9' fill='%23000000'/%3E%3Crect x='2' y='6' width='11' height='7' fill='%23FFFF00'/%3E%3Crect x='2' y='6' width='11' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='12' width='11' height='1' fill='%23808000'/%3E%3Crect x='10' y='1' width='5' height='5' fill='%23000000'/%3E%3Crect x='11' y='2' width='3' height='3' fill='%23FF0000'/%3E%3Crect x='12' y='1' width='1' height='5' fill='%23FFFF00'/%3E%3Crect x='10' y='3' width='5' height='1' fill='%23FFFF00'/%3E%3C/svg%3E") !important;
 }
 
-/* settings: Classic Win98 Control Panel Gear */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="settings"],
+/* new-doc: White Notepad + Teal Binding + Yellow Pencil */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="new-doc"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='2' y='1' width='9' height='14' fill='%23000000'/%3E%3Crect x='3' y='2' width='7' height='12' fill='%23FFFFFF'/%3E%3Crect x='3' y='2' width='7' height='2' fill='%23008080'/%3E%3Crect x='4' y='5' width='5' height='1' fill='%230000FF'/%3E%3Crect x='4' y='7' width='5' height='1' fill='%230000FF'/%3E%3Crect x='4' y='9' width='3' height='1' fill='%23808080'/%3E%3Crect x='12' y='5' width='3' height='3' fill='%23FF0000'/%3E%3Crect x='11' y='7' width='3' height='3' fill='%23FFFF00'/%3E%3Crect x='10' y='9' width='3' height='3' fill='%23FFFF00'/%3E%3Crect x='9' y='11' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+/* clock: Chunky Win98 Teal & Gold Alarm Clock */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="clock"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='3' height='3' fill='%23FFFF00'/%3E%3Crect x='12' y='2' width='3' height='3' fill='%23FFFF00'/%3E%3Crect x='4' y='2' width='8' height='12' fill='%23000000'/%3E%3Crect x='2' y='4' width='12' height='8' fill='%23000000'/%3E%3Crect x='4' y='3' width='8' height='10' fill='%23008080'/%3E%3Crect x='3' y='5' width='10' height='6' fill='%23008080'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23FFFFFF'/%3E%3Crect x='7' y='5' width='2' height='4' fill='%23000080'/%3E%3Crect x='8' y='7' width='3' height='2' fill='%23FF0000'/%3E%3Crect x='3' y='13' width='2' height='2' fill='%23000000'/%3E%3Crect x='11' y='13' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+/* toolbox: Bright Win98 Red & Gold Toolbox */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="toolbox"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='6' height='3' fill='%23000000'/%3E%3Crect x='6' y='2' width='4' height='2' fill='%23C0C0C0'/%3E%3Crect x='1' y='4' width='14' height='11' fill='%23000000'/%3E%3Crect x='2' y='5' width='12' height='9' fill='%23C00000'/%3E%3Crect x='2' y='5' width='12' height='2' fill='%23FF4040'/%3E%3Crect x='2' y='8' width='12' height='1' fill='%23000000'/%3E%3Crect x='6' y='7' width='4' height='3' fill='%23FFFF00'/%3E%3Crect x='7' y='8' width='2' height='1' fill='%23804000'/%3E%3C/svg%3E") !important;
+}
+
+/* settings: Win98 Control Panel Teal/Silver Gear + Gold Core */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="settings"],
 html[data-ag-kit-theme="win98"] [data-testid="settings-button"] svg,
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-General"] svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='6' y='1' width='4' height='14' fill='%23000000'/%3E%3Crect x='1' y='6' width='14' height='4' fill='%23000000'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23000000'/%3E%3Crect x='7' y='2' width='2' height='12' fill='%23C0C0C0'/%3E%3Crect x='2' y='7' width='12' height='2' fill='%23C0C0C0'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23D4D0C8'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23808080'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23FFFFFF'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23000080'/%3E%3C/svg%3E") !important;
+html[data-ag-kit-theme="win98"] [data-testid="settings-button"] :is(.google-symbols, [class*="material-symbols"], .codicon),
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-General"] svg,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-General"] :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='6' y='1' width='4' height='14' fill='%23000000'/%3E%3Crect x='1' y='6' width='14' height='4' fill='%23000000'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23000000'/%3E%3Crect x='7' y='2' width='2' height='12' fill='%23008080'/%3E%3Crect x='2' y='7' width='12' height='2' fill='%23008080'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23C0C0C0'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%2300FFFF'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23FFFF00'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23FF0000'/%3E%3C/svg%3E") !important;
 }
 
-/* sysmon: Classic Win98 System Monitor */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="sysmon"],
-html[data-ag-kit-theme="win98"] #ag-token-nav-btn svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='10' fill='%23000000'/%3E%3Crect x='2' y='3' width='12' height='8' fill='%23808080'/%3E%3Crect x='3' y='4' width='10' height='6' fill='%23001800'/%3E%3Crect x='3' y='8' width='2' height='1' fill='%2300FF00'/%3E%3Crect x='5' y='6' width='2' height='2' fill='%2300FF00'/%3E%3Crect x='7' y='5' width='2' height='3' fill='%2300FF00'/%3E%3Crect x='9' y='7' width='2' height='2' fill='%2300FF00'/%3E%3Crect x='11' y='5' width='2' height='2' fill='%2300FF00'/%3E%3Crect x='6' y='12' width='4' height='2' fill='%23808080'/%3E%3Crect x='4' y='14' width='8' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
+/* sysmon: Win98 Beige CRT Monitor + Green/Yellow Live Graph */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="sysmon"],
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn svg,
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='1' width='14' height='11' fill='%23000000'/%3E%3Crect x='2' y='2' width='12' height='9' fill='%23D4D0C8'/%3E%3Crect x='3' y='3' width='10' height='6' fill='%23000000'/%3E%3Crect x='3' y='7' width='2' height='1' fill='%2300FF00'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%2300FF00'/%3E%3Crect x='7' y='4' width='2' height='3' fill='%23FFFF00'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%2300FF00'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%2300FF00'/%3E%3Crect x='11' y='10' width='2' height='1' fill='%23FF0000'/%3E%3Crect x='6' y='12' width='4' height='2' fill='%23808080'/%3E%3Crect x='4' y='14' width='8' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
 }
 
-/* search: Classic Win98 Magnifying Glass */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="search"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='3' y='1' width='6' height='8' fill='%23000000'/%3E%3Crect x='2' y='2' width='8' height='6' fill='%23000000'/%3E%3Crect x='4' y='2' width='4' height='6' fill='%23C0E8FF'/%3E%3Crect x='3' y='3' width='6' height='4' fill='%23C0E8FF'/%3E%3Crect x='4' y='3' width='2' height='2' fill='%23FFFFFF'/%3E%3Crect x='9' y='8' width='2' height='2' fill='%23808080'/%3E%3Crect x='10' y='9' width='2' height='2' fill='%23804000'/%3E%3Crect x='11' y='10' width='2' height='2' fill='%23804000'/%3E%3Crect x='12' y='11' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") !important;
+/* search: Win98 Cyan Magnifier + Brown Handle over Mini Yellow Doc */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="search"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='3' y='1' width='6' height='8' fill='%23000080'/%3E%3Crect x='2' y='2' width='8' height='6' fill='%23000080'/%3E%3Crect x='4' y='2' width='4' height='6' fill='%2300FFFF'/%3E%3Crect x='3' y='3' width='6' height='4' fill='%2300FFFF'/%3E%3Crect x='4' y='3' width='2' height='2' fill='%23FFFFFF'/%3E%3Crect x='9' y='8' width='2' height='2' fill='%23C0C0C0'/%3E%3Crect x='10' y='9' width='2' height='2' fill='%23FF8000'/%3E%3Crect x='11' y='10' width='2' height='2' fill='%23FF8000'/%3E%3Crect x='12' y='11' width='2' height='2' fill='%23804000'/%3E%3Crect x='13' y='12' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") !important;
 }
 
-/* back: Classic Win98 Toolbar Back Arrow */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="back"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='6' y='3' width='2' height='10' fill='%23000080'/%3E%3Crect x='5' y='4' width='2' height='8' fill='%23000080'/%3E%3Crect x='4' y='5' width='2' height='6' fill='%23000080'/%3E%3Crect x='3' y='6' width='2' height='4' fill='%23000080'/%3E%3Crect x='2' y='7' width='11' height='2' fill='%23000080'/%3E%3C/svg%3E") !important;
+/* back: Classic IE4/Win98 Chunky Green 3D Back Arrow */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="back"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='6' y='2' width='3' height='12' fill='%23000000'/%3E%3Crect x='4' y='4' width='4' height='8' fill='%23000000'/%3E%3Crect x='2' y='6' width='12' height='4' fill='%23000000'/%3E%3Crect x='6' y='3' width='2' height='10' fill='%2300C000'/%3E%3Crect x='5' y='4' width='2' height='8' fill='%2300FF00'/%3E%3Crect x='4' y='5' width='2' height='6' fill='%2300FF00'/%3E%3Crect x='3' y='7' width='10' height='2' fill='%2300FF00'/%3E%3Crect x='6' y='3' width='1' height='2' fill='%23FFFFFF'/%3E%3C/svg%3E") !important;
 }
 
-/* forward: Classic Win98 Toolbar Forward Arrow */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="forward"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='8' y='3' width='2' height='10' fill='%23000080'/%3E%3Crect x='9' y='4' width='2' height='8' fill='%23000080'/%3E%3Crect x='10' y='5' width='2' height='6' fill='%23000080'/%3E%3Crect x='11' y='6' width='2' height='4' fill='%23000080'/%3E%3Crect x='3' y='7' width='11' height='2' fill='%23000080'/%3E%3C/svg%3E") !important;
+/* forward: Classic IE4/Win98 Chunky Green 3D Forward Arrow */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="forward"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='7' y='2' width='3' height='12' fill='%23000000'/%3E%3Crect x='8' y='4' width='4' height='8' fill='%23000000'/%3E%3Crect x='2' y='6' width='12' height='4' fill='%23000000'/%3E%3Crect x='8' y='3' width='2' height='10' fill='%2300C000'/%3E%3Crect x='9' y='4' width='2' height='8' fill='%2300FF00'/%3E%3Crect x='10' y='5' width='2' height='6' fill='%2300FF00'/%3E%3Crect x='3' y='7' width='10' height='2' fill='%2300FF00'/%3E%3Crect x='9' y='3' width='1' height='2' fill='%23FFFFFF'/%3E%3C/svg%3E") !important;
 }
 
-/* display: Classic Win98 Display Monitor */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="display"],
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Appearance"] svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='10' fill='%23000000'/%3E%3Crect x='2' y='3' width='12' height='8' fill='%23D4D0C8'/%3E%3Crect x='3' y='4' width='10' height='6' fill='%23008080'/%3E%3Crect x='4' y='5' width='4' height='3' fill='%23FFFFFF'/%3E%3Crect x='4' y='5' width='4' height='1' fill='%23000080'/%3E%3Crect x='6' y='12' width='4' height='2' fill='%23808080'/%3E%3Crect x='4' y='14' width='8' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
+/* sidebar: Win98 Explorer Split-Window Icon */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="sidebar"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='12' fill='%23000000'/%3E%3Crect x='2' y='3' width='12' height='2' fill='%23000080'/%3E%3Crect x='2' y='5' width='4' height='8' fill='%23FFFF00'/%3E%3Crect x='6' y='5' width='1' height='8' fill='%23808080'/%3E%3Crect x='7' y='5' width='7' height='8' fill='%23FFFFFF'/%3E%3C/svg%3E") !important;
 }
 
-/* keyboard: Classic Win98 Keyboard */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="keyboard"],
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Shortcuts"] svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='4' width='14' height='9' fill='%23000000'/%3E%3Crect x='2' y='5' width='12' height='7' fill='%23D4D0C8'/%3E%3Crect x='3' y='6' width='2' height='1' fill='%23FFFFFF'/%3E%3Crect x='6' y='6' width='2' height='1' fill='%23FFFFFF'/%3E%3Crect x='9' y='6' width='2' height='1' fill='%23FFFFFF'/%3E%3Crect x='12' y='6' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='3' y='8' width='2' height='1' fill='%23808080'/%3E%3Crect x='6' y='8' width='2' height='1' fill='%23808080'/%3E%3Crect x='9' y='8' width='2' height='1' fill='%23808080'/%3E%3Crect x='4' y='10' width='8' height='1' fill='%23808080'/%3E%3C/svg%3E") !important;
+/* filter: Colorful Cyan/Blue Funnel + Yellow Rim */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="filter"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='2' y='2' width='12' height='3' fill='%23000000'/%3E%3Crect x='3' y='3' width='10' height='2' fill='%23FFFF00'/%3E%3Crect x='4' y='5' width='8' height='3' fill='%23000000'/%3E%3Crect x='5' y='5' width='6' height='3' fill='%2300FFFF'/%3E%3Crect x='6' y='8' width='4' height='6' fill='%23000000'/%3E%3Crect x='7' y='8' width='2' height='5' fill='%230000FF'/%3E%3C/svg%3E") !important;
 }
 
-/* bell: Classic Win98 Alert Bell */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="bell"],
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Notifications"] svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='7' y='1' width='2' height='2' fill='%23000000'/%3E%3Crect x='4' y='3' width='8' height='8' fill='%23000000'/%3E%3Crect x='3' y='9' width='10' height='3' fill='%23000000'/%3E%3Crect x='5' y='4' width='6' height='7' fill='%23FFFF00'/%3E%3Crect x='4' y='10' width='8' height='1' fill='%23C08000'/%3E%3Crect x='6' y='4' width='2' height='5' fill='%23FFFFFF'/%3E%3Crect x='7' y='12' width='2' height='2' fill='%23808080'/%3E%3C/svg%3E") !important;
+/* plus: Chunky Green 3D Win98 Plus */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="plus"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='6' y='2' width='4' height='12' fill='%23000000'/%3E%3Crect x='2' y='6' width='12' height='4' fill='%23000000'/%3E%3Crect x='7' y='3' width='2' height='10' fill='%2300C000'/%3E%3Crect x='3' y='7' width='10' height='2' fill='%2300C000'/%3E%3Crect x='7' y='3' width='1' height='9' fill='%2300FF00'/%3E%3Crect x='3' y='7' width='9' height='1' fill='%2300FF00'/%3E%3C/svg%3E") !important;
 }
 
-/* chip: Classic Win98 Processor / Models */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="chip"],
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Models"] svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='1' height='2' fill='%23C08000'/%3E%3Crect x='8' y='1' width='1' height='2' fill='%23C08000'/%3E%3Crect x='11' y='1' width='1' height='2' fill='%23C08000'/%3E%3Crect x='5' y='13' width='1' height='2' fill='%23C08000'/%3E%3Crect x='8' y='13' width='1' height='2' fill='%23C08000'/%3E%3Crect x='11' y='13' width='1' height='2' fill='%23C08000'/%3E%3Crect x='1' y='5' width='2' height='1' fill='%23C08000'/%3E%3Crect x='1' y='8' width='2' height='1' fill='%23C08000'/%3E%3Crect x='1' y='11' width='2' height='1' fill='%23C08000'/%3E%3Crect x='13' y='5' width='2' height='1' fill='%23C08000'/%3E%3Crect x='13' y='8' width='2' height='1' fill='%23C08000'/%3E%3Crect x='13' y='11' width='2' height='1' fill='%23C08000'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23000000'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23404040'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23C0C0C0'/%3E%3C/svg%3E") !important;
+/* shield: Classic 4-Color Windows 98 Shield */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="shield"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='2' y='2' width='12' height='9' fill='%23000000'/%3E%3Crect x='4' y='11' width='8' height='2' fill='%23000000'/%3E%3Crect x='6' y='13' width='4' height='2' fill='%23000000'/%3E%3Crect x='3' y='3' width='5' height='5' fill='%23FF0000'/%3E%3Crect x='8' y='3' width='5' height='5' fill='%2300C000'/%3E%3Crect x='3' y='8' width='5' height='4' fill='%230000FF'/%3E%3Crect x='8' y='8' width='5' height='4' fill='%23FFFF00'/%3E%3Crect x='6' y='12' width='4' height='2' fill='%23FFFF00'/%3E%3C/svg%3E") !important;
 }
 
-/* globe: Classic Win98 IE Globe */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="globe"],
-html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Browser"] svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='4' y='1' width='8' height='14' fill='%23000080'/%3E%3Crect x='2' y='3' width='12' height='10' fill='%23000080'/%3E%3Crect x='1' y='5' width='14' height='6' fill='%23000080'/%3E%3Crect x='4' y='2' width='8' height='12' fill='%230080FF'/%3E%3Crect x='3' y='4' width='10' height='8' fill='%230080FF'/%3E%3Crect x='5' y='4' width='3' height='4' fill='%2300C000'/%3E%3Crect x='9' y='7' width='3' height='4' fill='%2300C000'/%3E%3Crect x='4' y='3' width='2' height='2' fill='%23FFFFFF'/%3E%3C/svg%3E") !important;
+/* display: Win98 Monitor + Teal Desktop + Swatch */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="display"],
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Appearance"] svg,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Appearance"] :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='1' width='14' height='11' fill='%23000000'/%3E%3Crect x='2' y='2' width='12' height='9' fill='%23D4D0C8'/%3E%3Crect x='3' y='3' width='10' height='6' fill='%23008080'/%3E%3Crect x='4' y='4' width='5' height='4' fill='%23FFFFFF'/%3E%3Crect x='4' y='4' width='5' height='1' fill='%23000080'/%3E%3Crect x='10' y='5' width='2' height='1' fill='%23FF00FF'/%3E%3Crect x='10' y='6' width='2' height='1' fill='%23FFFF00'/%3E%3Crect x='10' y='7' width='2' height='1' fill='%2300FF00'/%3E%3Crect x='6' y='12' width='4' height='2' fill='%23808080'/%3E%3Crect x='4' y='14' width='8' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
 }
 
-/* mic: Classic Win98 Microphone */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="mic"],
-html[data-ag-kit-theme="win98"] [data-testid="voice-start-button"] svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='6' height='8' fill='%23000000'/%3E%3Crect x='6' y='2' width='4' height='6' fill='%23C0C0C0'/%3E%3Crect x='6' y='3' width='2' height='3' fill='%23FFFFFF'/%3E%3Crect x='4' y='7' width='1' height='3' fill='%23000000'/%3E%3Crect x='11' y='7' width='1' height='3' fill='%23000000'/%3E%3Crect x='5' y='10' width='6' height='1' fill='%23000000'/%3E%3Crect x='7' y='11' width='2' height='3' fill='%23000000'/%3E%3Crect x='5' y='14' width='6' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
+/* keyboard: Win98 Beige Keyboard + Teal/Gold Keys */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="keyboard"],
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Shortcuts"] svg,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Shortcuts"] :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='4' width='14' height='9' fill='%23000000'/%3E%3Crect x='2' y='5' width='12' height='7' fill='%23D4D0C8'/%3E%3Crect x='3' y='6' width='2' height='1' fill='%23FFFFFF'/%3E%3Crect x='6' y='6' width='2' height='1' fill='%23FFFFFF'/%3E%3Crect x='9' y='6' width='2' height='1' fill='%23FFFFFF'/%3E%3Crect x='12' y='6' width='1' height='1' fill='%23FFFF00'/%3E%3Crect x='3' y='8' width='2' height='1' fill='%23008080'/%3E%3Crect x='6' y='8' width='2' height='1' fill='%23808080'/%3E%3Crect x='9' y='8' width='2' height='1' fill='%23808080'/%3E%3Crect x='4' y='10' width='8' height='1' fill='%23000080'/%3E%3C/svg%3E") !important;
 }
 
-/* send: Classic Win98 Send Arrow */
-html[data-ag-kit-theme="win98"] svg[data-ag-win98-icon="send"],
+/* bell: Bright Win98 Golden Bell + Cyan Waves + Red Clapper */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="bell"],
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Notifications"] svg,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Notifications"] :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='4' width='1' height='4' fill='%2300FFFF'/%3E%3Crect x='14' y='4' width='1' height='4' fill='%2300FFFF'/%3E%3Crect x='7' y='1' width='2' height='2' fill='%23000000'/%3E%3Crect x='4' y='3' width='8' height='8' fill='%23000000'/%3E%3Crect x='3' y='9' width='10' height='3' fill='%23000000'/%3E%3Crect x='5' y='4' width='6' height='7' fill='%23FFFF00'/%3E%3Crect x='4' y='10' width='8' height='1' fill='%23FF8000'/%3E%3Crect x='6' y='4' width='2' height='5' fill='%23FFFFFF'/%3E%3Crect x='7' y='12' width='2' height='2' fill='%23FF0000'/%3E%3C/svg%3E") !important;
+}
+
+/* chip: Green PCB + Gold Pins Processor */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="chip"],
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Models"] svg,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Models"] :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='1' height='2' fill='%23FFFF00'/%3E%3Crect x='8' y='1' width='1' height='2' fill='%23FFFF00'/%3E%3Crect x='11' y='1' width='1' height='2' fill='%23FFFF00'/%3E%3Crect x='5' y='13' width='1' height='2' fill='%23FFFF00'/%3E%3Crect x='8' y='13' width='1' height='2' fill='%23FFFF00'/%3E%3Crect x='11' y='13' width='1' height='2' fill='%23FFFF00'/%3E%3Crect x='1' y='5' width='2' height='1' fill='%23FFFF00'/%3E%3Crect x='1' y='8' width='2' height='1' fill='%23FFFF00'/%3E%3Crect x='1' y='11' width='2' height='1' fill='%23FFFF00'/%3E%3Crect x='13' y='5' width='2' height='1' fill='%23FFFF00'/%3E%3Crect x='13' y='8' width='2' height='1' fill='%23FFFF00'/%3E%3Crect x='13' y='11' width='2' height='1' fill='%23FFFF00'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23000000'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23008000'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23404040'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%2300FFFF'/%3E%3C/svg%3E") !important;
+}
+
+/* globe: Win98 IE Globe + Green Continents + Golden Orbit Ring */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="globe"],
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Browser"] svg,
+html[data-ag-kit-theme="win98"] [data-testid="settings-nav-item-Browser"] :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='4' y='1' width='8' height='14' fill='%23000080'/%3E%3Crect x='2' y='3' width='12' height='10' fill='%23000080'/%3E%3Crect x='1' y='5' width='14' height='6' fill='%23000080'/%3E%3Crect x='4' y='2' width='8' height='12' fill='%230080FF'/%3E%3Crect x='3' y='4' width='10' height='8' fill='%2300FFFF'/%3E%3Crect x='5' y='4' width='3' height='4' fill='%2300FF00'/%3E%3Crect x='9' y='7' width='3' height='4' fill='%2300C000'/%3E%3Crect x='2' y='9' width='12' height='1' fill='%23FFFF00'/%3E%3Crect x='4' y='3' width='2' height='2' fill='%23FFFFFF'/%3E%3C/svg%3E") !important;
+}
+
+/* mic: Sound Recorder Silver & Cyan Microphone + Red Rec Dot */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="mic"],
+html[data-ag-kit-theme="win98"] [data-testid="voice-start-button"] svg,
+html[data-ag-kit-theme="win98"] [data-testid="voice-start-button"] :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='6' height='8' fill='%23000000'/%3E%3Crect x='6' y='2' width='4' height='6' fill='%2300FFFF'/%3E%3Crect x='6' y='2' width='2' height='3' fill='%23FFFFFF'/%3E%3Crect x='7' y='5' width='2' height='2' fill='%23FF0000'/%3E%3Crect x='4' y='7' width='1' height='3' fill='%23000000'/%3E%3Crect x='11' y='7' width='1' height='3' fill='%23000000'/%3E%3Crect x='5' y='10' width='6' height='1' fill='%23000000'/%3E%3Crect x='7' y='11' width='2' height='3' fill='%23808080'/%3E%3Crect x='5' y='14' width='6' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+/* send: High-Contrast Yellow/White Win98 Send Arrow on Navy Button */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="send"],
 html[data-ag-kit-theme="win98"] [data-testid="send-button"] svg,
-html[data-ag-kit-theme="win98"] .agy-send-button svg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='7' y='2' width='2' height='12' fill='%23000080'/%3E%3Crect x='6' y='3' width='4' height='2' fill='%23000080'/%3E%3Crect x='5' y='5' width='6' height='2' fill='%23000080'/%3E%3Crect x='3' y='7' width='10' height='2' fill='%23000080'/%3E%3Crect x='7' y='4' width='2' height='8' fill='%2380C0FF'/%3E%3C/svg%3E") !important;
+html[data-ag-kit-theme="win98"] .agy-send-button svg,
+html[data-ag-kit-theme="win98"] [data-testid="send-button"] :is(.google-symbols, [class*="material-symbols"], .codicon),
+html[data-ag-kit-theme="win98"] .agy-send-button :is(.google-symbols, [class*="material-symbols"], .codicon) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='7' y='1' width='2' height='13' fill='%23000000'/%3E%3Crect x='5' y='3' width='6' height='2' fill='%23000000'/%3E%3Crect x='3' y='5' width='10' height='3' fill='%23000000'/%3E%3Crect x='7' y='2' width='2' height='11' fill='%23FFFF00'/%3E%3Crect x='6' y='4' width='4' height='2' fill='%23FFFF00'/%3E%3Crect x='4' y='6' width='8' height='1' fill='%23FFFFFF'/%3E%3Crect x='7' y='11' width='2' height='2' fill='%23FF0000'/%3E%3C/svg%3E") !important;
+}
+
+/* review: Win98 Twin Diff Pages (+ Green / - Red) */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="review"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='1' width='9' height='11' fill='%23000000'/%3E%3Crect x='2' y='2' width='7' height='9' fill='%23FFFF80'/%3E%3Crect x='6' y='4' width='9' height='11' fill='%23000000'/%3E%3Crect x='7' y='5' width='7' height='9' fill='%23FFFFFF'/%3E%3Crect x='7' y='5' width='7' height='2' fill='%23000080'/%3E%3Crect x='8' y='8' width='5' height='1' fill='%2300C000'/%3E%3Crect x='8' y='10' width='4' height='1' fill='%23FF0000'/%3E%3Crect x='8' y='12' width='5' height='1' fill='%23808080'/%3E%3C/svg%3E") !important;
+}
+
+/* app: Classic Mini Win98 Application Window */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="app"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='12' fill='%23000000'/%3E%3Crect x='2' y='3' width='12' height='10' fill='%23D4D0C8'/%3E%3Crect x='3' y='4' width='10' height='2' fill='%23000080'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23FF0000'/%3E%3Crect x='3' y='7' width='10' height='5' fill='%23FFFFFF'/%3E%3C/svg%3E") !important;
+}
+
+/* chat: Bright Yellow & White Win98 Speech Balloon */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="chat"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='9' fill='%23000000'/%3E%3Crect x='4' y='11' width='4' height='3' fill='%23000000'/%3E%3Crect x='2' y='3' width='12' height='7' fill='%23FFFF80'/%3E%3Crect x='5' y='10' width='2' height='2' fill='%23FFFF80'/%3E%3Crect x='4' y='5' width='8' height='1' fill='%230000FF'/%3E%3Crect x='4' y='7' width='6' height='1' fill='%230000FF'/%3E%3C/svg%3E") !important;
 }

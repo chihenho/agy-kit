@@ -266,7 +266,7 @@
       const setThemeColor = window.electronNative?.wcvBrowser?.setThemeColor;
       if (typeof setThemeColor === 'function') {
         const bgHex = isWin98
-          ? '#FAF9F6'
+          ? '#FFFFFF'
           : resolveCssVarHex6('--background', targetEl, isDark ? '#131313' : '#FAFAFA');
         Promise.resolve(setThemeColor(bgHex)).catch(() => {});
       }
@@ -301,75 +301,196 @@
   const WIN98_ICON_ATTR = 'data-ag-win98-icon';
 
   function clearWin98Icons() {
-    document.querySelectorAll(`svg[${WIN98_ICON_ATTR}]`).forEach((svg) => {
-      svg.removeAttribute(WIN98_ICON_ATTR);
+    document.querySelectorAll(`[${WIN98_ICON_ATTR}]`).forEach((el) => {
+      el.removeAttribute(WIN98_ICON_ATTR);
     });
   }
 
-  function resolveWin98IconName(svg) {
-    if (!svg || !(svg instanceof Element)) return '';
-    if (svg.closest('[data-ag-token-ui]:not(#ag-token-nav-btn)')) return '';
-
-    const testHolder = svg.closest('[data-testid], #ag-token-nav-btn');
-    const tid = testHolder ? testHolder.getAttribute('data-testid') || testHolder.id || '' : '';
-    if (tid === 'ag-token-nav-btn') return 'sysmon';
-    if (tid === 'settings-button' || tid === 'settings-nav-item-General') return 'settings';
-    if (tid === 'settings-nav-item-Appearance') return 'display';
-    if (tid === 'settings-nav-item-Shortcuts') return 'keyboard';
-    if (tid === 'settings-nav-item-Notifications') return 'bell';
-    if (tid === 'settings-nav-item-Models') return 'chip';
-    if (tid === 'settings-nav-item-Browser') return 'globe';
-    if (tid === 'voice-start-button') return 'mic';
-    if (tid === 'send-button') return 'send';
-
-    const cls = String(svg.getAttribute('class') || '');
-    if (/\blucide-chevron-|\blucide-ellipsis\b|\blucide-more-/.test(cls)) return '';
-
-    if (tid === 'project-header') {
-      const rect = svg.getBoundingClientRect();
-      if (rect.width >= 12 && rect.height >= 12) return 'folder';
-      return '';
-    }
-
-    const btn = svg.closest('button, a, [role="button"], [role="menuitem"]');
-    if (!btn) {
-      if (/\blucide-folder\b/.test(cls)) return 'folder';
-      return '';
-    }
-
-    if (btn.classList.contains('agy-send-button')) return 'send';
-
-    const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''} ${btn.textContent || ''}`
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if (/\blucide-folder\b/.test(cls)) return 'folder';
-    if (/\blucide-plus\b|\blucide-square-pen\b/.test(cls) || /^(?:\+\s*)?(?:新建对话|New Chat)$/i.test(label)) {
-      return 'new-doc';
-    }
-    if (/\blucide-clock\b|\blucide-history\b|\blucide-timer\b/.test(cls) || /^(?:自动化任务|Automations)$/i.test(label)) {
-      return 'clock';
-    }
+  function isSkippedWin98IconEl(el) {
+    if (!el || !(el instanceof Element)) return true;
     if (
-      /\blucide-briefcase\b|\blucide-wrench\b|\blucide-blocks\b|\blucide-puzzle\b/.test(cls) ||
-      /^(?:技能与自定义|Skills)$/i.test(label)
+      el.closest(
+        '[data-ag-token-ui]:not(#ag-token-nav-btn), [data-ag-metrics-pill], #ag-live-metrics-pill, .ag-ctx-ring, [data-testid="custom-window-controls"], [data-markdown-root], .monaco-editor, .xterm'
+      )
     ) {
-      return 'toolbox';
+      return true;
     }
-    if (/\blucide-settings\b/.test(cls) || /^(?:系统设置|Settings)$/i.test(label)) {
-      return 'settings';
+    if (el.tagName && el.tagName.toLowerCase() === 'svg') {
+      if (el.getAttribute('role') === 'img') return true;
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 28 || rect.height > 28) return true;
     }
-    if (/\blucide-search\b/.test(cls) || /^(?:搜索|Search)$/i.test(label)) {
-      return 'search';
+    return false;
+  }
+
+  function resolveWin98IconName(el) {
+    if (isSkippedWin98IconEl(el)) return '';
+
+    const isFontIcon = el.matches('.google-symbols, [class*="material-symbols"], .codicon');
+    const glyph = isFontIcon ? String(el.textContent || '').trim().toLowerCase() : '';
+    const cls = String(el.getAttribute('class') || '');
+
+    if (
+      glyph &&
+      /^(expand_more|expand_less|keyboard_arrow_down|keyboard_arrow_up|chevron_right|chevron_left|unfold_more|more_horiz|more_vert|close|check)$/.test(
+        glyph
+      )
+    ) {
+      return '';
     }
-    if (/\blucide-arrow-left\b/.test(cls) || /^(?:后退|返回|Back)$/i.test(label)) {
-      return 'back';
+    if (/\blucide-chevron-|\blucide-ellipsis\b|\blucide-more-|\bcodicon-chevron-|\bcodicon-ellipsis\b/.test(cls)) {
+      return '';
     }
-    if (/\blucide-arrow-right\b/.test(cls) || /^(?:前进|Forward)$/i.test(label)) {
-      return 'forward';
+
+    const btn = el.closest('button, a, [role="button"], [role="menuitem"]');
+    if (btn) {
+      const btnTid = btn.getAttribute('data-testid') || '';
+      const btnAria = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''}`.trim();
+      if (btnTid.startsWith('app-logo') || /antigravity|\bmenu\b/i.test(btnAria)) {
+        return '';
+      }
+      const btnIcons = btn.querySelectorAll('svg, .google-symbols, [class*="material-symbols"], .codicon');
+      const rawText = String(btn.textContent || '').replace(/\s+/g, ' ').trim();
+      if (btnIcons.length > 1 && rawText && el === btnIcons[btnIcons.length - 1]) {
+        return '';
+      }
     }
-    if (/\blucide-mic\b/.test(cls)) return 'mic';
-    if (/\blucide-send\b/.test(cls)) return 'send';
+
+    // Layer 1: Ancestor testids / IDs
+    if (el.closest('#ag-token-nav-btn')) return 'sysmon';
+    if (el.closest('[data-testid="settings-button"], [data-testid="settings-nav-item-General"]')) return 'settings';
+    if (el.closest('[data-testid="settings-nav-item-Appearance"]')) return 'display';
+    if (el.closest('[data-testid="settings-nav-item-Shortcuts"]')) return 'keyboard';
+    if (el.closest('[data-testid="settings-nav-item-Notifications"]')) return 'bell';
+    if (el.closest('[data-testid="settings-nav-item-Models"]')) return 'chip';
+    if (el.closest('[data-testid="settings-nav-item-Browser"]')) return 'globe';
+    if (el.closest('[data-testid="voice-start-button"]')) return 'mic';
+    if (el.closest('[data-testid="send-button"], .agy-send-button')) return 'send';
+
+    // Layer 2: Material Symbols glyph name / CSS icon class
+    const inComposer = !!el.closest('[id="antigravity.agentSidePanelInputBox"], .surface-composer');
+    if (glyph || cls) {
+      if (/^(folder|folder_open|snippet_folder)$/.test(glyph) || /\blucide-folder\b|\bcodicon-folder\b/.test(cls)) {
+        return 'folder';
+      }
+      if (/^create_new_folder$/.test(glyph) || /\blucide-folder-plus\b|\bcodicon-new-folder\b/.test(cls)) {
+        return 'new-folder';
+      }
+      if (
+        /^(add|add_box|edit_square|chat_add_on|maps_ugc|note_add)$/.test(glyph) ||
+        /\blucide-plus\b|\blucide-square-pen\b|\bcodicon-new-file\b/.test(cls)
+      ) {
+        return inComposer ? 'plus' : 'new-doc';
+      }
+      if (
+        /^(schedule|history|timer|alarm|pace|avg_pace|update)$/.test(glyph) ||
+        /\blucide-clock\b|\blucide-history\b|\blucide-timer\b/.test(cls)
+      ) {
+        return 'clock';
+      }
+      if (
+        /^(work|business_center|handyman|construction|build|extension|widgets|deployed_code|category)$/.test(glyph) ||
+        /\blucide-briefcase\b|\blucide-wrench\b|\blucide-blocks\b|\blucide-puzzle\b/.test(cls)
+      ) {
+        return 'toolbox';
+      }
+      if (/^(settings|tune|build_circle)$/.test(glyph) || /\blucide-settings\b|\bcodicon-gear\b/.test(cls)) {
+        return 'settings';
+      }
+      if (/^search$/.test(glyph) || /\blucide-search\b|\bcodicon-search\b/.test(cls)) return 'search';
+      if (/^(arrow_back|west)$/.test(glyph) || /\blucide-arrow-left\b|\bcodicon-arrow-left\b/.test(cls)) return 'back';
+      if (/^(arrow_forward|east)$/.test(glyph) || /\blucide-arrow-right\b|\bcodicon-arrow-right\b/.test(cls)) {
+        return 'forward';
+      }
+      if (
+        /^(dock_to_left|left_panel_close|left_panel_open|side_navigation|view_sidebar|menu_open)$/.test(glyph) ||
+        /\blucide-panel-left\b|\bcodicon-layout-sidebar-left\b/.test(cls)
+      ) {
+        return 'sidebar';
+      }
+      if (/^(filter_list|sort)$/.test(glyph) || /\blucide-filter\b|\bcodicon-filter\b/.test(cls)) return 'filter';
+      if (/^(mic|mic_none|keyboard_voice|graphic_eq)$/.test(glyph) || /\blucide-mic\b/.test(cls)) return 'mic';
+      if (/^(arrow_upward|send|north)$/.test(glyph) || /\blucide-send\b|\blucide-arrow-up\b/.test(cls)) return 'send';
+      if (
+        /^(shield|gpp_maybe|security|bolt|flash_on|verified_user|admin_panel_settings)$/.test(glyph) ||
+        /\blucide-shield\b|\blucide-zap\b/.test(cls)
+      ) {
+        return 'shield';
+      }
+      if (/^(palette|desktop_windows|monitor|contrast)$/.test(glyph) || /\blucide-palette\b/.test(cls)) {
+        return 'display';
+      }
+      if (/^keyboard$/.test(glyph) || /\blucide-keyboard\b/.test(cls)) return 'keyboard';
+      if (/^(notifications|notifications_active)$/.test(glyph) || /\blucide-bell\b/.test(cls)) return 'bell';
+      if (/^(memory|psychology|smart_toy|neurology|model_training)$/.test(glyph) || /\blucide-cpu\b/.test(cls)) {
+        return 'chip';
+      }
+      if (/^(public|language|travel_explore|web)$/.test(glyph) || /\blucide-globe\b/.test(cls)) return 'globe';
+      if (
+        /^(difference|rate_review|description|fact_check|compare)$/.test(glyph) ||
+        /\blucide-file-diff\b/.test(cls)
+      ) {
+        return 'review';
+      }
+      if (/^(feedback|chat_bubble|forum)$/.test(glyph) || /\blucide-message-square\b/.test(cls)) return 'chat';
+      if (/^(apps|web_asset|window)$/.test(glyph)) return 'app';
+    }
+
+    // Layer 3: Project headers & pinned conversation subtext folder
+    const projHeader = el.closest('[data-testid="project-header"]');
+    if (projHeader && (!btn || btn === projHeader)) {
+      return 'folder';
+    }
+    if (el.closest('[data-subtext]')) {
+      return 'folder';
+    }
+
+    // Layer 4: Label / aria / title substring matching
+    if (btn) {
+      const label = `${btn.getAttribute('aria-label') || ''} ${btn.getAttribute('title') || ''} ${btn.textContent || ''}`
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (inComposer) {
+        if (/语音|听写|麦克风|voice|dictat|mic/i.test(label)) return 'mic';
+        if (/发送|send/i.test(label)) return 'send';
+        if (/极速|模式|fast|turbo|auto|safe|review|policy|permission/i.test(label)) return 'shield';
+        if (label === '+' || /添加|附件|上下文|add|attach|upload|context/i.test(label)) return 'plus';
+      } else {
+        if (/新建对话|new\s*(?:chat|conversation)/i.test(label)) return 'new-doc';
+        if (/自动化|automation/i.test(label)) return 'clock';
+        if (/技能|自定义|skill|customiz/i.test(label)) return 'toolbox';
+        if (/系统设置|常规设置|settings|general/i.test(label)) return 'settings';
+        if (/应用配置|app\s*config|application/i.test(label)) return 'app';
+        if (/外观|appearance/i.test(label)) return 'display';
+        if (/快捷键|shortcut/i.test(label)) return 'keyboard';
+        if (/通知|notification/i.test(label)) return 'bell';
+        if (/模型|model/i.test(label)) return 'chip';
+        if (/浏览器|browser/i.test(label)) return 'globe';
+        if (/反馈|feedback/i.test(label)) return 'chat';
+        if (/审阅|review/i.test(label)) return 'review';
+        if (/搜索|search/i.test(label)) return 'search';
+        if (/后退|返回|back/i.test(label)) return 'back';
+        if (/前进|forward/i.test(label)) return 'forward';
+        if (/侧边栏|sidebar|toggle.*panel/i.test(label)) return 'sidebar';
+        if (/新建文件夹|打开项目|添加项目|new\s*folder|open\s*folder|add\s*project/i.test(label)) return 'new-folder';
+        if (/筛选|排序|filter|sort/i.test(label)) return 'filter';
+        if (/语音|听写|麦克风|voice|dictat|mic/i.test(label)) return 'mic';
+      }
+    }
+
+    // Layer 5: Composer positional fallback for unlabeled icon-only buttons
+    if (inComposer && btn && String(btn.textContent || '').replace(/\s+/g, '') === '') {
+      const nextEl = btn.nextElementSibling;
+      if (nextEl && (nextEl.matches('[data-testid="send-button"], .agy-send-button') || nextEl.querySelector?.('[data-testid="send-button"], .agy-send-button'))) {
+        return 'mic';
+      }
+      const toolbar = btn.closest('[data-testid="input-box-bottom-toolbar"]') || btn.parentElement;
+      if (toolbar) {
+        const firstBtn = toolbar.querySelector('button');
+        if (firstBtn === btn) return 'plus';
+      }
+    }
 
     return '';
   }
@@ -381,21 +502,23 @@
     }
 
     const roots = document.querySelectorAll(
-      '[data-testid="conversation-list-sidebar"], [data-testid="title-menu-bar"], [data-testid="settings-sidebar"], [data-testid="input-box-bottom-toolbar"], [data-testid="send-button"], .agy-send-button, [data-testid="voice-start-button"], [data-testid="settings-button"], #ag-token-nav-btn'
+      'aside, .bg-sidebar, [data-testid="conversation-list-sidebar"], header, .agy-titlebar, [data-testid="title-menu-bar"], [data-testid="settings-sidebar"], .settings-modal-container, [role="dialog"], [id="antigravity.agentSidePanelInputBox"], .surface-composer, [data-testid="input-box-bottom-toolbar"], [data-testid="conversation-view"]'
     );
     const seen = new Set();
     roots.forEach((root) => {
-      const svgs = root.matches('svg') ? [root] : root.querySelectorAll('svg');
-      svgs.forEach((svg) => {
-        if (seen.has(svg)) return;
-        seen.add(svg);
-        const iconName = resolveWin98IconName(svg);
+      const els = root.matches('svg, .google-symbols, [class*="material-symbols"], .codicon')
+        ? [root]
+        : root.querySelectorAll('svg, .google-symbols, [class*="material-symbols"], .codicon');
+      els.forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        const iconName = resolveWin98IconName(el);
         if (iconName) {
-          if (svg.getAttribute(WIN98_ICON_ATTR) !== iconName) {
-            svg.setAttribute(WIN98_ICON_ATTR, iconName);
+          if (el.getAttribute(WIN98_ICON_ATTR) !== iconName) {
+            el.setAttribute(WIN98_ICON_ATTR, iconName);
           }
-        } else if (svg.hasAttribute(WIN98_ICON_ATTR)) {
-          svg.removeAttribute(WIN98_ICON_ATTR);
+        } else if (el.hasAttribute(WIN98_ICON_ATTR)) {
+          el.removeAttribute(WIN98_ICON_ATTR);
         }
       });
     });
