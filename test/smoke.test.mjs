@@ -7,6 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { collectUsageStats, formatSummaryText } from "../src/dashboard/collector.mjs";
 import { renderDashboardHtml } from "../src/dashboard/render-html.mjs";
+import { needsUiCoreUpgrade } from "../src/installers.mjs";
 import { loadKitConfig, resolveSelectedModules } from "../src/registry.mjs";
 
 const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -118,10 +119,45 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
 
   const customJsPath = join(userDir, "custom.js");
   const customJs = readFileSync(customJsPath, "utf8");
-  assert.ok(customJs.includes("ag-kit-top-capsule"));
-  assert.ok(customJs.includes("__AGY_KIT_DASHBOARD_URL__"));
+  assert.ok(customJs.includes("ag-kit-fuzzy-i18n-style"));
+  assert.equal(customJs.includes("ag-kit-top-metrics"), false);
+  assert.equal(customJs.includes("__AGY_KIT_DASHBOARD_URL__"), false);
   const syntaxRes = spawnSync(process.execPath, ["--check", customJsPath], { encoding: "utf8" });
   assert.equal(syntaxRes.status, 0, syntaxRes.stderr);
+});
+
+test("needsUiCoreUpgrade detects missing daemon, version bump, and file hash changes", () => {
+  const root = mkdtempSync(join(tmpdir(), "agy-kit-core-"));
+  try {
+    const repoDir = join(root, "repo");
+    const tpDir = join(root, "theme-patch");
+    mkdirSync(join(repoDir, "core"), { recursive: true });
+    mkdirSync(join(tpDir, "core"), { recursive: true });
+
+    const upstreamManifest = { version: "6.0.6", files: { "daemon.mjs": { sha256: "abc", bytes: 10 } } };
+    writeFileSync(join(repoDir, "core", "manifest.json"), JSON.stringify(upstreamManifest), "utf8");
+
+    // Missing daemon.mjs -> upgrade
+    assert.equal(needsUiCoreUpgrade(repoDir, tpDir), true);
+
+    writeFileSync(join(tpDir, "core", "daemon.mjs"), "// daemon", "utf8");
+    // Missing installed manifest -> upgrade
+    assert.equal(needsUiCoreUpgrade(repoDir, tpDir), true);
+
+    // Older version 5.5.0 -> upgrade
+    writeFileSync(
+      join(tpDir, "core", "manifest.json"),
+      JSON.stringify({ version: "5.5.0", files: { "daemon.mjs": { sha256: "old", bytes: 8 } } }),
+      "utf8"
+    );
+    assert.equal(needsUiCoreUpgrade(repoDir, tpDir), true);
+
+    // Exact match -> skip
+    writeFileSync(join(tpDir, "core", "manifest.json"), JSON.stringify(upstreamManifest), "utf8");
+    assert.equal(needsUiCoreUpgrade(repoDir, tpDir), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("CLI --help, list, and install --dry-run work cleanly", () => {

@@ -1,10 +1,9 @@
 /**
- * user/custom.js — 原生主题兼容 + 界面汉化 + 聊天框右上角实时指标/看板胶囊 + 底部胶囊悬停遥测
+ * user/custom.js — 原生主题兼容 + 快捷指令/提及菜单模糊匹配中文同步（仅保留底部输入框胶囊，不挂载顶栏胶囊）
  * 同时兼容 chuanban-antigravity-theme-patch v6.0+（原生 preset:"native" + #ag-ui-widgets）与 v5.5.x 旧版，
  * 并保持 core/ SHA-256 完整性与 2.5s 热重载兼容。
  */
 (() => {
-  const DASHBOARD_FILE_URL = '__AGY_KIT_DASHBOARD_URL__';
   const IS_SWARM_PLUGIN_FRAME = !!(
     window.location &&
     ((window.location.protocol === 'plugin:' && /^swarm--/i.test(window.location.hostname || '')) ||
@@ -13,7 +12,14 @@
 
   const hasV6Widgets = () => !!document.getElementById('ag-ui-widgets');
 
-  // 1. 仅在 v5.5.x 兜底：剥离 #ag-custom-fonts 中的主题/字体样式（Part I~III），保留 Part IV 胶囊样式
+  function removeStaleTopCapsule() {
+    const staleCap = document.getElementById('ag-kit-top-capsule');
+    if (staleCap) staleCap.remove();
+    const staleTopStyle = document.getElementById('ag-kit-top-capsule-style');
+    if (staleTopStyle) staleTopStyle.remove();
+  }
+
+  // 1. 仅在 v5.5.x 兜底：剥离 #ag-custom-fonts 中的主题/字体样式（Part I~III），保留 Part IV 底部胶囊样式
   function stripThemeKeepMetricsCss() {
     if (hasV6Widgets()) return;
     const styleEl = document.getElementById('ag-custom-fonts');
@@ -267,125 +273,36 @@
     }
   }
 
+  removeStaleTopCapsule();
   applyNativeModeAdapter();
 
-  // 5. 常驻注入 <style id="ag-kit-top-capsule-style">（v6.0+ 在 native 模式下会禁用 user/custom.css，因此必须独立注入）
-  const TOP_STYLE_ID = 'ag-kit-top-capsule-style';
-  const TOP_CAPSULE_ID = 'ag-kit-top-capsule';
-  const TOP_STYLE_CSS = `
+  // 5. 常驻注入最小样式 <style id="ag-kit-fuzzy-i18n-style">（v6.0+ 在 native 模式下会禁用 user/custom.css）
+  const FUZZY_STYLE_ID = 'ag-kit-fuzzy-i18n-style';
+  const FUZZY_STYLE_CSS = `
 [data-testid="menu-option-description"][data-ag-desc-zh] > * {
   display: none !important;
 }
 [data-testid="menu-option-description"][data-ag-desc-zh]::before {
   content: attr(data-ag-desc-zh);
 }
-#${TOP_CAPSULE_ID} {
-  position: fixed;
-  z-index: 2147483000;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 4px 0 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  line-height: 1;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-  -webkit-app-region: no-drag;
-  user-select: none;
-  backdrop-filter: blur(8px);
-  transition: opacity 140ms ease, border-color 140ms ease, background-color 140ms ease;
-}
-html:not([data-ag-theme-mode="dark"]) body:not(.dark) #${TOP_CAPSULE_ID} {
-  background: color-mix(in srgb, var(--card, #ffffff) 90%, transparent);
-  border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
-  color: var(--foreground, #1f2328);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-}
-html[data-ag-theme-mode="dark"] body #${TOP_CAPSULE_ID},
-body.dark #${TOP_CAPSULE_ID} {
-  background: color-mix(in srgb, var(--card, #1d2028) 90%, transparent);
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
-  color: var(--foreground, #e6e9ef);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-}
-#${TOP_CAPSULE_ID} .ag-kit-top-metrics {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  max-width: 260px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  cursor: pointer;
-  padding: 2px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  -webkit-app-region: no-drag;
-}
-#${TOP_CAPSULE_ID} .ag-kit-top-metrics svg.ag-ctx-ring {
-  width: 13px;
-  height: 13px;
-  flex: 0 0 auto;
-}
-#${TOP_CAPSULE_ID} .ag-kit-top-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--muted-foreground, #8b94a7);
-  flex: 0 0 auto;
-}
-#${TOP_CAPSULE_ID} .ag-kit-top-sep {
-  width: 1px;
-  height: 12px;
-  background: var(--border, rgba(128, 128, 128, 0.28));
-  flex: 0 0 auto;
-}
-#${TOP_CAPSULE_ID} .ag-kit-top-dash-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
-  border: 0;
-  background: transparent;
-  color: var(--muted-foreground, inherit);
-  font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei UI', sans-serif);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  -webkit-app-region: no-drag;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-#${TOP_CAPSULE_ID} .ag-kit-top-dash-btn:hover {
-  background: rgba(128, 128, 128, 0.14);
-  color: var(--foreground, inherit);
-}
-#${TOP_CAPSULE_ID}[data-ag-kit-hidden="1"] {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
 `.trim();
 
-  function ensureTopCapsuleStyle() {
+  function ensureFuzzyI18nStyle() {
     const target = document.head || document.documentElement;
     if (!target) return;
-    let styleEl = document.getElementById(TOP_STYLE_ID);
+    let styleEl = document.getElementById(FUZZY_STYLE_ID);
     if (!styleEl) {
       styleEl = document.createElement('style');
-      styleEl.id = TOP_STYLE_ID;
+      styleEl.id = FUZZY_STYLE_ID;
       target.appendChild(styleEl);
     }
-    if (styleEl.textContent !== TOP_STYLE_CSS) {
-      styleEl.textContent = TOP_STYLE_CSS;
+    if (styleEl.textContent !== FUZZY_STYLE_CSS) {
+      styleEl.textContent = FUZZY_STYLE_CSS;
     }
     if (styleEl.disabled) styleEl.disabled = false;
   }
 
-  ensureTopCapsuleStyle();
+  ensureFuzzyI18nStyle();
 
   // 6. 快捷指令 (/) 与提及菜单模糊搜索高亮态的描述中文无损同步
   const RE_CURLY_APOS = /[\u2018\u2019]/g;
@@ -492,453 +409,11 @@ body.dark #${TOP_CAPSULE_ID} {
 
   mountTypeaheadFuzzyObserver();
 
-  // 7. 聊天框右上角实时胶囊（镜像底部速度/上下文并一键打开内置 Token 统计或本地 HTML 看板）
-  let topCapsuleTimer = null;
-  let topPillObserver = null;
-  let observedPillNode = null;
-  let topTooltipShowTimer = null;
-  let topTooltipHideTimer = null;
-  let topTooltipOwnerActive = false;
-  let lastMetricsSig = '';
-  let lastPosSig = '';
-  let lastLabelSig = '';
-
-  function findPrimaryBottomPill() {
-    return (
-      document.getElementById('ag-live-metrics-pill') ||
-      document.querySelector('.ag-live-metrics-pill, [data-ag-metrics-pill="1"]')
-    );
-  }
-
-  function openLocalHtml() {
-    if (DASHBOARD_FILE_URL.startsWith('file://') && typeof window.__agOpenInBrowser === 'function') {
-      try {
-        window.__agOpenInBrowser(DASHBOARD_FILE_URL);
-        return true;
-      } catch (e) {}
-    }
-    return false;
-  }
-
-  function openAnalytics() {
-    if (typeof window.__ag_open_token_analytics_tab === 'function') {
-      try {
-        window.__ag_open_token_analytics_tab();
-        return;
-      } catch (e) {}
-    }
-    openLocalHtml();
-  }
-
-  function clearTopTooltipShowTimer() {
-    if (topTooltipShowTimer) {
-      clearTimeout(topTooltipShowTimer);
-      topTooltipShowTimer = null;
-    }
-  }
-
-  function clearTopTooltipHideTimer() {
-    if (topTooltipHideTimer) {
-      clearTimeout(topTooltipHideTimer);
-      topTooltipHideTimer = null;
-    }
-  }
-
-  function hideTopTooltip() {
-    clearTopTooltipHideTimer();
-    const tt = document.getElementById('ag-live-metrics-tooltip');
-    if (tt && topTooltipOwnerActive) {
-      tt.removeAttribute('data-visible');
-      tt.style.top = '';
-      tt.style.bottom = '';
-    }
-    topTooltipOwnerActive = false;
-  }
-
-  function scheduleTopTooltipHide(delayMs = 160) {
-    clearTopTooltipHideTimer();
-    topTooltipHideTimer = setTimeout(() => {
-      topTooltipHideTimer = null;
-      const tt = document.getElementById('ag-live-metrics-tooltip');
-      const cap = document.getElementById(TOP_CAPSULE_ID);
-      const metricsBtn = cap?.querySelector('.ag-kit-top-metrics');
-      if (
-        (metricsBtn && typeof metricsBtn.matches === 'function' && metricsBtn.matches(':hover')) ||
-        (tt && typeof tt.matches === 'function' && tt.matches(':hover'))
-      ) {
-        return;
-      }
-      hideTopTooltip();
-    }, delayMs);
-  }
-
-  function showTopTooltip(metricsBtn) {
-    const primaryPill = findPrimaryBottomPill();
-    const map = window.__ag_pill_tooltip_map;
-    const ttHtml = primaryPill && map && typeof map.get === 'function' ? map.get(primaryPill) : '';
-    if (!ttHtml || !metricsBtn || !metricsBtn.isConnected) return;
-
-    let tt = document.getElementById('ag-live-metrics-tooltip');
-    if (!tt && document.body) {
-      tt = document.createElement('div');
-      tt.id = 'ag-live-metrics-tooltip';
-      tt.setAttribute('data-ag-token-ui', '1');
-      tt.setAttribute('role', 'tooltip');
-      document.body.appendChild(tt);
-    }
-    if (!tt) return;
-
-    if (!tt.__ag_kit_top_hover_bound) {
-      tt.__ag_kit_top_hover_bound = true;
-      tt.addEventListener('mouseenter', () => {
-        if (topTooltipOwnerActive) {
-          clearTopTooltipHideTimer();
-        }
-      });
-      tt.addEventListener('mouseleave', () => {
-        if (topTooltipOwnerActive) {
-          scheduleTopTooltipHide(160);
-        }
-      });
-    }
-
-    if (tt.innerHTML !== ttHtml) {
-      tt.innerHTML = ttHtml;
-    }
-
-    const cap = document.getElementById(TOP_CAPSULE_ID);
-    const anchorRect = (cap || metricsBtn).getBoundingClientRect();
-    const ttWidth = Math.min(450, Math.max(370, tt.offsetWidth || 400));
-    const left = Math.max(12, Math.min(anchorRect.right - ttWidth, window.innerWidth - ttWidth - 12));
-
-    topTooltipOwnerActive = true;
-    tt.style.bottom = 'auto';
-    tt.style.top = Math.round(anchorRect.bottom + 8) + 'px';
-    tt.style.left = Math.round(left) + 'px';
-    tt.setAttribute('data-visible', '1');
-  }
-
-  function formatCompactPillSegments(rawText) {
-    const parts = String(rawText || '')
-      .split(/[·•]/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (parts.length === 0) return '';
-    if (parts.some((p) => /采样中|Measuring/i.test(p))) {
-      return parts.find((p) => /采样中|Measuring/i.test(p)) || parts[0];
-    }
-    const speedPart = parts.find((p) => /tok\/s/i.test(p));
-    const ctxPart = parts.find((p) => /^Ctx\b|上下文|%/i.test(p));
-    if (speedPart && ctxPart) {
-      return `${speedPart} · ${ctxPart}`;
-    }
-    return parts.slice(0, 2).join(' · ');
-  }
-
-  function ensureTopCapsule() {
-    if (IS_SWARM_PLUGIN_FRAME || !document.body) return null;
-    ensureTopCapsuleStyle();
-
-    let cap = document.getElementById(TOP_CAPSULE_ID);
-    if (!cap) {
-      cap = document.createElement('div');
-      cap.id = TOP_CAPSULE_ID;
-      cap.setAttribute('data-ag-kit-top', '1');
-      cap.setAttribute('data-ag-token-ui', '1');
-
-      const metricsBtn = document.createElement('button');
-      metricsBtn.type = 'button';
-      metricsBtn.className = 'ag-kit-top-metrics';
-
-      const sep = document.createElement('span');
-      sep.className = 'ag-kit-top-sep';
-      sep.setAttribute('aria-hidden', 'true');
-
-      const dashBtn = document.createElement('button');
-      dashBtn.type = 'button';
-      dashBtn.className = 'ag-kit-top-dash-btn';
-      dashBtn.innerHTML =
-        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="0.8"/>' +
-        '<rect x="12" y="6" width="3" height="11" rx="0.8"/><rect x="17" y="13" width="3" height="4" rx="0.8"/></svg>' +
-        '<span class="ag-kit-top-dash-lbl">统计</span>';
-
-      cap.appendChild(metricsBtn);
-      cap.appendChild(sep);
-      cap.appendChild(dashBtn);
-
-      const handleClick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.shiftKey) {
-          openLocalHtml();
-        } else {
-          openAnalytics();
-        }
-      };
-      metricsBtn.addEventListener('click', handleClick);
-      dashBtn.addEventListener('click', handleClick);
-
-      cap.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openLocalHtml();
-      });
-
-      metricsBtn.addEventListener('mouseenter', () => {
-        clearTopTooltipHideTimer();
-        clearTopTooltipShowTimer();
-        topTooltipShowTimer = setTimeout(() => {
-          topTooltipShowTimer = null;
-          if (!metricsBtn.isConnected) return;
-          if (typeof metricsBtn.matches === 'function' && !metricsBtn.matches(':hover')) return;
-          showTopTooltip(metricsBtn);
-        }, 180);
-      });
-
-      metricsBtn.addEventListener('mouseleave', () => {
-        clearTopTooltipShowTimer();
-        scheduleTopTooltipHide(160);
-      });
-
-      document.body.appendChild(cap);
-    } else if (cap.parentElement !== document.body) {
-      document.body.appendChild(cap);
-    }
-
-    return cap;
-  }
-
-  function observePrimaryPill(pill) {
-    if (observedPillNode === pill) return;
-    if (topPillObserver) {
-      try {
-        topPillObserver.disconnect();
-      } catch (e) {}
-      topPillObserver = null;
-    }
-    observedPillNode = pill || null;
-    if (!pill || typeof MutationObserver !== 'function') return;
-    topPillObserver = new MutationObserver(() => {
-      syncTopCapsuleContent();
-      positionTopCapsule();
-    });
-    topPillObserver.observe(pill, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ['style', 'class', 'data-ag-rendered-cid'],
-    });
-  }
-
-  function syncTopCapsuleContent() {
-    if (IS_SWARM_PLUGIN_FRAME) return;
-    const cap = ensureTopCapsule();
-    if (!cap) return;
-
-    const metricsBtn = cap.querySelector('.ag-kit-top-metrics');
-    const dashBtn = cap.querySelector('.ag-kit-top-dash-btn');
-    const dashLbl = cap.querySelector('.ag-kit-top-dash-lbl');
-    if (!metricsBtn || !dashBtn || !dashLbl) return;
-
-    const isEn = document.documentElement?.getAttribute('data-ag-lang') === 'en';
-    const wantDashLabel = isEn ? 'Stats' : '统计';
-    const wantMetricsTip = isEn
-      ? 'Hover for live details · Click to open Token Analytics · Right-click / Shift+Click for HTML Dashboard'
-      : '悬停查看遥测详情 · 左键打开内置 Token 统计 · 右键 / Shift+左键打开本地 HTML 看板';
-    const wantDashTip = isEn
-      ? 'Click for Token Analytics · Right-click / Shift+Click for HTML Dashboard'
-      : '左键打开内置 Token 统计 · 右键 / Shift+左键打开本地 HTML 看板';
-    const labelSig = `${wantDashLabel}|${isEn ? 'en' : 'zh'}`;
-    if (lastLabelSig !== labelSig) {
-      lastLabelSig = labelSig;
-      dashLbl.textContent = wantDashLabel;
-      metricsBtn.title = wantMetricsTip;
-      dashBtn.title = wantDashTip;
-    }
-
-    const primaryPill = findPrimaryBottomPill();
-    observePrimaryPill(primaryPill);
-
-    let nextText = '';
-    let ringHtml = '';
-    if (primaryPill && primaryPill.style.display !== 'none') {
-      const textEl =
-        primaryPill.querySelector('.ag-live-metrics-text, #ag-live-metrics-text') || primaryPill;
-      const rawText = (textEl.textContent || '').trim();
-      if (rawText) {
-        nextText = formatCompactPillSegments(rawText);
-        const ringEl = primaryPill.querySelector('svg.ag-ctx-ring');
-        if (ringEl) {
-          ringHtml = ringEl.outerHTML;
-        }
-      }
-    }
-
-    if (!nextText) {
-      nextText = isEn ? 'Usage' : '用量待采样';
-    }
-
-    const metricsSig = `${ringHtml ? 'ring' : 'dot'}|${ringHtml}|${nextText}`;
-    if (metricsSig === lastMetricsSig) return;
-    lastMetricsSig = metricsSig;
-
-    metricsBtn.textContent = '';
-    if (ringHtml) {
-      const tmp = document.createElement('span');
-      tmp.innerHTML = ringHtml;
-      const svg = tmp.firstElementChild;
-      if (svg) {
-        metricsBtn.appendChild(svg);
-      } else {
-        const dot = document.createElement('span');
-        dot.className = 'ag-kit-top-dot';
-        metricsBtn.appendChild(dot);
-      }
-    } else {
-      const dot = document.createElement('span');
-      dot.className = 'ag-kit-top-dot';
-      metricsBtn.appendChild(dot);
-    }
-    const labelSpan = document.createElement('span');
-    labelSpan.className = 'ag-kit-top-text';
-    labelSpan.textContent = nextText;
-    metricsBtn.appendChild(labelSpan);
-  }
-
-  function isSettingsOrModalOpen() {
-    const candidates = document.querySelectorAll('.settings-modal-container, .settings-modal-backdrop');
-    for (let i = 0; i < candidates.length; i++) {
-      const el = candidates[i];
-      if (el.getAttribute('aria-hidden') === 'true') continue;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) continue;
-      const st = getComputedStyle(el);
-      if (st.display !== 'none' && st.visibility !== 'hidden' && Number(st.opacity || 1) > 0) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function findActiveChatPaneRect() {
-    const primaryPill = findPrimaryBottomPill();
-    let paneEl = null;
-
-    if (primaryPill) {
-      const paneHolder = primaryPill.closest('[data-pane-id]');
-      if (paneHolder) {
-        paneEl = paneHolder.querySelector('[data-testid="conversation-view"]') || paneHolder;
-      }
-    }
-
-    if (!paneEl) {
-      const views = document.querySelectorAll('[data-testid="conversation-view"]');
-      for (let i = 0; i < views.length; i++) {
-        const v = views[i];
-        if (v.closest('[data-pane-unfocused]')) continue;
-        const r = v.getBoundingClientRect();
-        if (r.width > 120 && r.height > 120) {
-          paneEl = v;
-          break;
-        }
-      }
-    }
-
-    if (!paneEl) {
-      paneEl = document.querySelector('main');
-    }
-
-    if (paneEl) {
-      const r = paneEl.getBoundingClientRect();
-      if (r.width > 120 && r.height > 80) {
-        return { left: r.left, right: r.right, top: r.top };
-      }
-    }
-    return { left: 0, right: window.innerWidth, top: 44 };
-  }
-
-  function positionTopCapsule() {
-    if (IS_SWARM_PLUGIN_FRAME) return;
-    const cap = ensureTopCapsule();
-    if (!cap) return;
-
-    if (isSettingsOrModalOpen() || window.innerWidth < 360) {
-      if (cap.getAttribute('data-ag-kit-hidden') !== '1') {
-        cap.setAttribute('data-ag-kit-hidden', '1');
-      }
-      return;
-    }
-
-    const { left: paneLeft, right: paneRight, top: convTop } = findActiveChatPaneRect();
-    const headerTop = 0;
-    const headerBottom = convTop >= 30 && convTop <= 72 ? convTop : 44;
-    const paneCenterX = paneLeft + (paneRight - paneLeft) * 0.45;
-    const isWin = /Win/i.test(navigator.platform || navigator.userAgent || '');
-
-    let leftLimit = paneLeft + 12;
-    let rightLimit = paneRight - 12;
-    if (isWin && window.innerWidth - paneRight <= 24) {
-      rightLimit = Math.min(rightLimit, window.innerWidth - 148);
-    }
-
-    const controls = document.querySelectorAll(
-      'button, a, [role="button"], [data-testid="custom-window-controls"]'
-    );
-    for (let i = 0; i < controls.length; i++) {
-      const el = controls[i];
-      if (cap.contains(el)) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      if (r.bottom <= headerTop || r.top >= headerBottom + 4) continue;
-      if (r.left >= paneCenterX && r.left <= paneRight + 8) {
-        rightLimit = Math.min(rightLimit, r.left - 8);
-      } else if (r.right <= paneCenterX + 48 && r.left >= paneLeft - 4) {
-        leftLimit = Math.max(leftLimit, r.right + 10);
-      }
-    }
-
-    const capW = cap.offsetWidth || 185;
-    const capH = cap.offsetHeight || 26;
-    let topPx;
-    let rightPx;
-    if (rightLimit - leftLimit >= capW + 8) {
-      topPx = Math.round(headerTop + Math.max(4, (headerBottom - headerTop - capH) / 2));
-      rightPx = Math.round(Math.max(12, window.innerWidth - rightLimit));
-    } else {
-      topPx = Math.round(Math.max(headerBottom + 6, convTop + 8));
-      rightPx = Math.round(Math.max(12, window.innerWidth - paneRight + 14));
-    }
-
-    if (cap.getAttribute('data-ag-kit-hidden') === '1') {
-      cap.removeAttribute('data-ag-kit-hidden');
-    }
-    const posSig = `${topPx}:${rightPx}`;
-    if (posSig !== lastPosSig) {
-      lastPosSig = posSig;
-      cap.style.top = `${topPx}px`;
-      cap.style.right = `${rightPx}px`;
-    }
-  }
-
-  function syncTopCapsule() {
-    syncTopCapsuleContent();
-    positionTopCapsule();
-  }
-
-  const onResize = () => positionTopCapsule();
-  if (!IS_SWARM_PLUGIN_FRAME) {
-    syncTopCapsule();
-    window.addEventListener('resize', onResize, { passive: true });
-    topCapsuleTimer = setInterval(syncTopCapsule, 1200);
-  }
-
   const onPostLoad = () => {
+    removeStaleTopCapsule();
     applyNativeModeAdapter();
-    ensureTopCapsuleStyle();
+    ensureFuzzyI18nStyle();
     mountTypeaheadFuzzyObserver();
-    syncTopCapsule();
   };
   if (document.readyState === 'loading') {
     window.addEventListener('DOMContentLoaded', onPostLoad, { once: true });
@@ -952,22 +427,7 @@ body.dark #${TOP_CAPSULE_ID} {
       try {
         window.removeEventListener('DOMContentLoaded', onPostLoad);
         window.removeEventListener('load', onPostLoad);
-        window.removeEventListener('resize', onResize);
       } catch (e) {}
-      if (topCapsuleTimer) {
-        clearInterval(topCapsuleTimer);
-        topCapsuleTimer = null;
-      }
-      clearTopTooltipShowTimer();
-      clearTopTooltipHideTimer();
-      hideTopTooltip();
-      if (topPillObserver) {
-        try {
-          topPillObserver.disconnect();
-        } catch (e) {}
-        topPillObserver = null;
-      }
-      observedPillNode = null;
       if (typeaheadObserver) {
         try {
           typeaheadObserver.disconnect();
@@ -981,10 +441,9 @@ body.dark #${TOP_CAPSULE_ID} {
         typeaheadRafId = 0;
       }
       clearTypeaheadFuzzyAttrs();
-      const cap = document.getElementById(TOP_CAPSULE_ID);
-      if (cap) cap.remove();
-      const st = document.getElementById(TOP_STYLE_ID);
-      if (st) st.remove();
+      removeStaleTopCapsule();
+      const fuzzyStyle = document.getElementById(FUZZY_STYLE_ID);
+      if (fuzzyStyle) fuzzyStyle.remove();
     });
   }
 })();

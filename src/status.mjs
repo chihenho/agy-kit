@@ -31,6 +31,9 @@ export function collectKitStatus(paths = getDefaultPaths()) {
 
   const uiCorePresent = existsSync(join(paths.themePatchDir, "core", "daemon.mjs"));
   const uiCustomPresent = existsSync(join(paths.themePatchDir, "user", "custom.js"));
+  const uiCoreVersion = uiCorePresent
+    ? readJsonVersion(join(paths.themePatchDir, "core", "manifest.json"))
+    : null;
 
   return {
     vaultSkillsCount: vaultCount,
@@ -56,7 +59,15 @@ export function collectKitStatus(paths = getDefaultPaths()) {
       {
         id: "ui-zh-capsule",
         installed: uiCorePresent && uiCustomPresent,
-        version: uiCorePresent ? (uiCustomPresent ? "native-capsule" : "core-only") : null,
+        version: uiCorePresent
+          ? uiCustomPresent
+            ? uiCoreVersion
+              ? `${uiCoreVersion}/native`
+              : "native-capsule"
+            : uiCoreVersion
+              ? `${uiCoreVersion}/core-only`
+              : "core-only"
+          : null,
         location: paths.themePatchDir,
       },
       {

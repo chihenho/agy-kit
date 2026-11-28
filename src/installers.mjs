@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { runDashboard } from "./dashboard/run-dashboard.mjs";
 import { getKitRoot } from "./registry.mjs";
 
@@ -84,17 +83,40 @@ function installPstack(opts, paths) {
   return { id: "pstack", ok: true };
 }
 
+export function needsUiCoreUpgrade(repoDir, themePatchDir) {
+  const daemonCore = join(themePatchDir, "core", "daemon.mjs");
+  if (!existsSync(daemonCore)) return true;
+
+  const installedManifestPath = join(themePatchDir, "core", "manifest.json");
+  if (!existsSync(installedManifestPath)) return true;
+
+  const upstreamManifestPath = join(repoDir, "core", "manifest.json");
+  if (!existsSync(upstreamManifestPath)) return false;
+
+  try {
+    const installed = JSON.parse(readFileSync(installedManifestPath, "utf8"));
+    const upstream = JSON.parse(readFileSync(upstreamManifestPath, "utf8"));
+    if (installed.version !== upstream.version) return true;
+    if (JSON.stringify(installed.files || {}) !== JSON.stringify(upstream.files || {})) {
+      return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 function installUiZhCapsule(opts, paths) {
   const repoDir = join(paths.scratchDir, "chuanban-antigravity-theme-patch");
   cloneOrPullRepo(REPOS.chuanban, repoDir, opts.dryRun);
 
   const srcUserDir = join(getKitRoot(), "modules", "ui-zh-capsule", "user");
   const destUserDir = join(paths.themePatchDir, "user");
-  const daemonCore = join(paths.themePatchDir, "core", "daemon.mjs");
+  const shouldInstallCore = Boolean(opts.upgradeUi) || needsUiCoreUpgrade(repoDir, paths.themePatchDir);
 
   if (opts.dryRun) {
     console.log(
-      `[dry-run] ${existsSync(daemonCore) && !opts.upgradeUi ? "skip core install (already present)" : `node ${join(repoDir, "install.mjs")} install`}`
+      `[dry-run] ${shouldInstallCore ? `node ${join(repoDir, "install.mjs")} install` : "skip core install (up to date)"}`
     );
     if (!opts.fullTheme) {
       console.log(`[dry-run] overlay ${srcUserDir} -> ${destUserDir}`);
@@ -102,7 +124,7 @@ function installUiZhCapsule(opts, paths) {
     return { id: "ui-zh-capsule", ok: true, dryRun: true };
   }
 
-  if (!existsSync(daemonCore) || opts.upgradeUi) {
+  if (shouldInstallCore) {
     runCmd(process.execPath, [join(repoDir, "install.mjs"), "install"], repoDir, false);
   }
 
@@ -115,18 +137,12 @@ function installUiZhCapsule(opts, paths) {
       `agy-kit-${new Date().toISOString().replace(/[:.]/g, "-")}`
     );
 
-    const dashboardFileUrl = pathToFileURL(paths.dashboardHtml).href;
-
     for (const file of filesToCopy) {
       const destFile = join(destUserDir, file);
       const srcFile = join(srcUserDir, file);
       if (!existsSync(srcFile)) continue;
 
-      let nextContent = readFileSync(srcFile, "utf8");
-      if (file === "custom.js") {
-        nextContent = nextContent.replace(/__AGY_KIT_DASHBOARD_URL__/g, dashboardFileUrl);
-      }
-
+      const nextContent = readFileSync(srcFile, "utf8");
       if (existsSync(destFile)) {
         const prev = readFileSync(destFile, "utf8");
         if (prev !== nextContent) {
