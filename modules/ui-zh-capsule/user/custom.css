@@ -783,13 +783,44 @@ html[data-ag-kit-theme="win98"] [role="dialog"] :is(button, [role="combobox"]):n
   transform: translate(1px, 1px);
 }
 
-html[data-ag-kit-theme="win98"] :is([role="menuitem"], [role="option"], [data-testid="typeahead-option"]):is(:hover, [data-highlighted], [aria-selected="true"]) {
+/* 菜单项与斜杠/提及补全选中态：Win98 深蓝色 3D 凸起 (#000080) + 高对比浅色字 */
+html[data-ag-kit-theme="win98"] :is([role="menuitem"], [role="option"], [data-testid="typeahead-option"]):not(:has([data-testid="menu-option-label"])):is(:hover, [data-highlighted], [aria-selected="true"]),
+html[data-ag-kit-theme="win98"] [role="option"]:is([aria-selected="true"], [data-highlighted]) > div:not([aria-disabled="true"]):has([data-testid="menu-option-label"]),
+html[data-ag-kit-theme="win98"] [role="option"] > div.bg-secondary:not([aria-disabled="true"]):has([data-testid="menu-option-label"]),
+html[data-ag-kit-theme="win98"] [role="option"] > div:not([aria-disabled="true"]):has([data-testid="menu-option-label"]):hover {
   background-color: var(--win98-navy) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 1px 1px 0 #5C8CE6, inset -1px -1px 0 #000040, inset 2px 2px 0 #264FA8, inset -2px -2px 0 #00005A !important;
+}
+
+html[data-ag-kit-theme="win98"] [role="option"]:has([data-testid="menu-option-label"]) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-ag-kit-theme="win98"] :is([role="menuitem"], [role="option"], [data-testid="typeahead-option"]):not(:has([data-testid="menu-option-label"])):is(:hover, [data-highlighted], [aria-selected="true"]) :is(.bg-secondary, .bg-muted) {
+  background-color: transparent !important;
+}
+
+html[data-ag-kit-theme="win98"] :is([role="menuitem"], [role="option"], [data-testid="typeahead-option"]):not(:has([data-testid="menu-option-label"])):is(:hover, [data-highlighted], [aria-selected="true"]) *,
+html[data-ag-kit-theme="win98"] [role="option"]:is([aria-selected="true"], [data-highlighted]) > div:not([aria-disabled="true"]):has([data-testid="menu-option-label"]) *,
+html[data-ag-kit-theme="win98"] [role="option"] > div.bg-secondary:not([aria-disabled="true"]):has([data-testid="menu-option-label"]) *,
+html[data-ag-kit-theme="win98"] [role="option"] > div:not([aria-disabled="true"]):has([data-testid="menu-option-label"]):hover * {
   color: #FFFFFF !important;
 }
 
-html[data-ag-kit-theme="win98"] :is([role="menuitem"], [role="option"], [data-testid="typeahead-option"]):is(:hover, [data-highlighted], [aria-selected="true"]) * {
-  color: #FFFFFF !important;
+html[data-ag-kit-theme="win98"] [role="option"]:is([aria-selected="true"], [data-highlighted]) > div:not([aria-disabled="true"]):has([data-testid="menu-option-label"]) [data-testid="menu-option-description"],
+html[data-ag-kit-theme="win98"] [role="option"] > div.bg-secondary:not([aria-disabled="true"]):has([data-testid="menu-option-label"]) [data-testid="menu-option-description"],
+html[data-ag-kit-theme="win98"] [role="option"] > div:not([aria-disabled="true"]):has([data-testid="menu-option-label"]):hover [data-testid="menu-option-description"] {
+  color: #E8EEFF !important;
+  opacity: 0.92 !important;
+}
+
+html[data-ag-kit-theme="win98"] [role="option"]:is([aria-selected="true"], [data-highlighted]) > div:not([aria-disabled="true"]):has([data-testid="menu-option-label"]) [data-testid="menu-option-trailing-label"],
+html[data-ag-kit-theme="win98"] [role="option"] > div.bg-secondary:not([aria-disabled="true"]):has([data-testid="menu-option-label"]) [data-testid="menu-option-trailing-label"],
+html[data-ag-kit-theme="win98"] [role="option"] > div:not([aria-disabled="true"]):has([data-testid="menu-option-label"]):hover [data-testid="menu-option-trailing-label"] {
+  color: #D4DEFF !important;
+  opacity: 0.84 !important;
 }
 
 html[data-ag-kit-theme="win98"] #ag-token-analytics-panel,
