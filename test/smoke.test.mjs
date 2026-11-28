@@ -133,6 +133,9 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   assert.ok(customCss.includes("#FFFFE1"));
   assert.ok(customCss.includes(".agy-user-bubble::after"));
   assert.ok(customCss.includes('[role="tooltip"]'));
+  assert.ok(customCss.includes('[role="progressbar"]'));
+  assert.ok(customCss.includes("repeating-linear-gradient"));
+  assert.ok(customCss.includes(".ag-ta-track"));
   assert.ok(customCss.includes("::-webkit-scrollbar-button:single-button"));
   assert.ok(customCss.includes('[data-testid="overlay-scrollbar"]'));
   assert.ok(customCss.includes("[data-overlay-scrollbar-track]"));

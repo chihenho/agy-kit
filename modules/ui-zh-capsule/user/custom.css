@@ -832,6 +832,106 @@ html[data-ag-kit-theme="win98"] {
   --ag-ta-c6: #A01818;
 }
 
+/* 经典 Win98 一格格分块进度条（凹槽 3D 边框 + 8px 实色块 / 2px 缝隙，兼容单色、多色分段与 scaleX 动画） */
+html[data-ag-kit-theme="win98"] :is(
+  [role="progressbar"],
+  .overflow-hidden.rounded-full:is(.bg-muted, .bg-secondary):is(.w-full, .flex-1):is(.h-1, .h-1\.5, .h-2, .h-2\.5, .h-3),
+  #ag-token-analytics-panel .ag-ta-track,
+  #ag-token-analytics-panel .ag-ta-mini-bar
+) {
+  position: relative !important;
+  box-sizing: border-box !important;
+  height: 16px !important;
+  padding: 2px !important;
+  border-radius: 0 !important;
+  background-color: #D4D0C8 !important;
+  border: 1px solid #808080 !important;
+  border-right-color: #FFFFFF !important;
+  border-bottom-color: #FFFFFF !important;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #DFDFDF !important;
+  overflow: hidden !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(
+  [role="progressbar"].h-1,
+  .overflow-hidden.rounded-full.h-1:is(.bg-muted, .bg-secondary):is(.w-full, .flex-1),
+  #ag-token-analytics-panel .ag-ta-track
+) {
+  height: 14px !important;
+}
+
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel .ag-ta-mini-bar {
+  height: 12px !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(
+  [role="progressbar"],
+  .overflow-hidden.rounded-full:is(.bg-muted, .bg-secondary):is(.w-full, .flex-1):is(.h-1, .h-1\.5, .h-2, .h-2\.5, .h-3),
+  #ag-token-analytics-panel .ag-ta-track,
+  #ag-token-analytics-panel .ag-ta-mini-bar
+)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 2px !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 8px,
+    #D4D0C8 8px,
+    #D4D0C8 10px
+  ) !important;
+}
+
+html[data-ag-kit-theme="win98"] #ag-token-analytics-panel .ag-ta-mini-bar::after {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 6px,
+    #D4D0C8 6px,
+    #D4D0C8 8px
+  ) !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(
+  [role="progressbar"],
+  .overflow-hidden.rounded-full:is(.bg-muted, .bg-secondary):is(.w-full, .flex-1):is(.h-1, .h-1\.5, .h-2, .h-2\.5, .h-3),
+  #ag-token-analytics-panel .ag-ta-track,
+  #ag-token-analytics-panel .ag-ta-mini-bar
+) > div {
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+
+html[data-ag-kit-theme="win98"] progress {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  height: 16px !important;
+  border-radius: 0 !important;
+  background-color: #D4D0C8 !important;
+  border: 1px solid #808080 !important;
+  border-right-color: #FFFFFF !important;
+  border-bottom-color: #FFFFFF !important;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #DFDFDF !important;
+  padding: 2px !important;
+}
+
+html[data-ag-kit-theme="win98"] progress::-webkit-progress-bar {
+  background-color: #D4D0C8 !important;
+}
+
+html[data-ag-kit-theme="win98"] progress::-webkit-progress-value {
+  background-color: #000080 !important;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 8px,
+    #D4D0C8 8px,
+    #D4D0C8 10px
+  ) !important;
+}
+
 /* 经典 16px Win98 点阵棋盘底轨 + 3D 双斜边滑块 + 实体箭头按钮滚动条 */
 html[data-ag-kit-theme="win98"]:root :is(
   [data-testid="conversation-view"],
