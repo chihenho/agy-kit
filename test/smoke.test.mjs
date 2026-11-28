@@ -124,23 +124,40 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   assert.ok(customCss.includes("#FFFFE1"));
   assert.ok(customCss.includes('[data-testid="title-menu-bar-item"]'));
   assert.ok(customCss.includes("background: transparent !important"));
+  assert.ok(customCss.includes('[data-testid="window-control-minimize"]'));
+  assert.ok(customCss.includes('[data-testid="window-control-maximize"]'));
+  assert.ok(customCss.includes('[data-testid="window-control-close"]'));
   assert.ok(customCss.includes(":is(span, i)[data-ag-win98-icon]"));
+  assert.ok(customCss.includes('[data-ag-win98-icon="pin"]'));
+  assert.ok(customCss.includes('[data-ag-win98-icon="archive"]'));
+  assert.ok(customCss.includes('[data-ag-win98-icon="rename"]'));
+  assert.ok(customCss.includes('[data-ag-win98-icon="trash"]'));
   assert.ok(customCss.includes("data-ag-win98-icon"));
   assert.ok(customCss.includes("data:image/svg+xml"));
   const svgDataUris = [...customCss.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)];
-  assert.ok(svgDataUris.length >= 20, "expected at least 20 inline SVG Win98 icons");
+  assert.ok(svgDataUris.length >= 27, "expected at least 27 inline SVG Win98 icons");
   for (const [, body] of svgDataUris) {
     assert.equal(body.includes("#"), false, "SVG data URI must encode # as %23");
   }
-  assert.ok(customCss.includes("Tahoma"));
-  assert.ok(customCss.includes("Lucida Console"));
+  assert.ok(customCss.includes("Fusion Pixel 12px"));
+  assert.ok(customCss.includes("SimSun"));
   assert.equal(/\[data-ag-os="darwin"\]/.test(customCss), false);
   assert.equal(/Anthropic\s+(?:Serif|Mono)/i.test(customCss), false);
+
+  const installersJsPath = join(REPO_ROOT, "src", "installers.mjs");
+  const installersJs = readFileSync(installersJsPath, "utf8");
+  assert.ok(installersJs.includes("ensureWin98PixelFonts"));
+  assert.ok(installersJs.includes("ensureWin32CustomWindowControlsFlag"));
+  const instSyntax = spawnSync(process.execPath, ["--check", installersJsPath], { encoding: "utf8" });
+  assert.equal(instSyntax.status, 0, instSyntax.stderr);
 
   const customJsPath = join(userDir, "custom.js");
   const customJs = readFileSync(customJsPath, "utf8");
   assert.ok(customJs.includes("IS_WINDOWS"));
   assert.ok(customJs.includes("syncWin98Icons"));
+  assert.ok(customJs.includes("'pin'"));
+  assert.ok(customJs.includes("'archive'"));
+  assert.equal(customJs.includes("el.closest('[data-subtext]')"), false);
   assert.ok(customJs.includes(".google-symbols"));
   assert.ok(customJs.includes("stripAnthropicFontFaces"));
   assert.ok(customJs.includes("ag-kit-win98-btn"));

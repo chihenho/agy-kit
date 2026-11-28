@@ -434,14 +434,23 @@
       }
       if (/^(feedback|chat_bubble|forum)$/.test(glyph) || /\blucide-message-square\b/.test(cls)) return 'chat';
       if (/^(apps|web_asset|window)$/.test(glyph)) return 'app';
+      if (/^(push_pin|keep|keep_off|keep_public)$/.test(glyph) || /\blucide-pin\b|\blucide-pin-off\b|\bcodicon-pin\b|\bcodicon-pinned\b/.test(cls)) {
+        return 'pin';
+      }
+      if (/^(archive|unarchive|inventory_2|move_to_inbox|all_inbox)$/.test(glyph) || /\blucide-archive\b|\blucide-archive-restore\b|\bcodicon-archive\b/.test(cls)) {
+        return 'archive';
+      }
+      if (/^(edit|drive_file_rename_outline|border_color|stylus)$/.test(glyph) || /\blucide-pencil\b|\blucide-pen\b|\blucide-edit\b|\bcodicon-edit\b/.test(cls)) {
+        return 'rename';
+      }
+      if (/^(delete|delete_outline|delete_forever)$/.test(glyph) || /\blucide-trash\b|\blucide-trash-2\b|\bcodicon-trash\b/.test(cls)) {
+        return 'trash';
+      }
     }
 
-    // Layer 3: Project headers & pinned conversation subtext folder
+    // Layer 3: Project headers only (never blanket-tag [data-subtext] conversation rows!)
     const projHeader = el.closest('[data-testid="project-header"]');
     if (projHeader && (!btn || btn === projHeader)) {
-      return 'folder';
-    }
-    if (el.closest('[data-subtext]')) {
       return 'folder';
     }
 
@@ -457,6 +466,10 @@
         if (/极速|模式|fast|turbo|auto|safe|review|policy|permission/i.test(label)) return 'shield';
         if (label === '+' || /添加|附件|上下文|add|attach|upload|context/i.test(label)) return 'plus';
       } else {
+        if (/置顶|取消置顶|unpin|\bpin\b/i.test(label)) return 'pin';
+        if (/归档|取消归档|unarchive|archive/i.test(label)) return 'archive';
+        if (/重命名|编辑|rename|\bedit\b/i.test(label)) return 'rename';
+        if (/删除|移除|回收站|delete|trash/i.test(label)) return 'trash';
         if (/新建对话|new\s*(?:chat|conversation)/i.test(label)) return 'new-doc';
         if (/自动化|automation/i.test(label)) return 'clock';
         if (/技能|自定义|skill|customiz/i.test(label)) return 'toolbox';

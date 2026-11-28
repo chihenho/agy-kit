@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -106,6 +106,216 @@ export function needsUiCoreUpgrade(repoDir, themePatchDir) {
   }
 }
 
+const WIN98_PIXEL_FONTS = [
+  {
+    file: "fusion-pixel-12px-proportional-zh_hans.otf",
+    title: "Fusion Pixel 12px Proportional zh_hans (OpenType)",
+    zipUrl:
+      "https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-12px-proportional-otf-v2026.11.10.zip",
+  },
+  {
+    file: "fusion-pixel-12px-monospaced-zh_hans.otf",
+    title: "Fusion Pixel 12px Monospaced zh_hans (OpenType)",
+    zipUrl:
+      "https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-12px-monospaced-otf-v2026.11.10.zip",
+  },
+];
+
+function runPowerShellEncoded(script, timeout = 120000) {
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  return spawnSync(
+    "powershell",
+    ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
+    { encoding: "utf8", windowsHide: true, timeout, maxBuffer: 16 * 1024 * 1024 }
+  );
+}
+
+export function ensureWin98PixelFonts(dryRun = false) {
+  if (process.platform !== "win32") return { skipped: true };
+  if (dryRun) {
+    console.log("[dry-run] ensure Win98 pixel fonts (Fusion Pixel 12px zh_hans)");
+    return { dryRun: true };
+  }
+
+  const localAppData = process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local");
+  const fontsDir = join(localAppData, "Microsoft", "Windows", "Fonts");
+  const missing = WIN98_PIXEL_FONTS.filter((f) => !existsSync(join(fontsDir, f.file)));
+
+  try {
+    mkdirSync(fontsDir, { recursive: true });
+    const psSpecs = WIN98_PIXEL_FONTS.map((f) => ({
+      file: f.file,
+      title: f.title,
+      zipUrl: f.zipUrl,
+      destPath: join(fontsDir, f.file),
+    }));
+
+    if (missing.length > 0) {
+      console.log(`Downloading Win98 pixel fonts (${missing.map((m) => m.file).join(", ")})...`);
+    }
+
+    const specsJson = JSON.stringify(psSpecs);
+    const psScript = `
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class AgyKitFontApi {
+  [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+  public static extern int AddFontResource(string lpFileName);
+  [DllImport("user32.dll", CharSet = CharSet.Auto)]
+  public static extern bool SendNotifyMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+}
+"@
+$specs = '${specsJson.replace(/'/g, "''")}' | ConvertFrom-Json
+$sk = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts')
+$installed = @()
+$registered = 0
+try {
+  foreach ($s in $specs) {
+    if (-not (Test-Path -LiteralPath $s.destPath)) {
+      $tmpZip = Join-Path ([IO.Path]::GetTempPath()) ("agy-kit-font-" + [Guid]::NewGuid().ToString("N") + ".zip")
+      try {
+        $downloaded = $false
+        $curlCmd = Get-Command curl.exe -ErrorAction SilentlyContinue
+        if ($null -ne $curlCmd) {
+          & $curlCmd.Source -fsSL --retry 2 --connect-timeout 20 --max-time 120 -A "agy-kit" -o $tmpZip $s.zipUrl 2>$null
+          if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $tmpZip) -and ((Get-Item -LiteralPath $tmpZip).Length -gt 0)) {
+            $downloaded = $true
+          }
+        }
+        if (-not $downloaded) {
+          $wc = New-Object System.Net.WebClient
+          try {
+            $wc.Headers.Add('User-Agent', 'agy-kit')
+            $wc.DownloadFile($s.zipUrl, $tmpZip)
+          } finally {
+            $wc.Dispose()
+          }
+        }
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($tmpZip)
+        try {
+          $entry = $zip.Entries | Where-Object { ([IO.Path]::GetFileName($_.FullName)) -ieq $s.file } | Select-Object -First 1
+          if ($null -eq $entry) { throw "Entry not found: $($s.file)" }
+          $inStream = $entry.Open()
+          $outStream = [IO.File]::Create($s.destPath)
+          try { $inStream.CopyTo($outStream) } finally { $outStream.Dispose(); $inStream.Dispose() }
+          $installed += $s.file
+        } finally {
+          $zip.Dispose()
+        }
+      } finally {
+        if (Test-Path -LiteralPath $tmpZip) { Remove-Item -LiteralPath $tmpZip -Force -ErrorAction SilentlyContinue }
+      }
+    }
+    if ($null -ne $sk -and (Test-Path -LiteralPath $s.destPath)) {
+      $cur = $sk.GetValue($s.title, $null)
+      if ($cur -ne $s.destPath) {
+        $sk.SetValue($s.title, $s.destPath, [Microsoft.Win32.RegistryValueKind]::String)
+        $registered++
+      }
+      if ($installed -contains $s.file -or $cur -ne $s.destPath) {
+        [void][AgyKitFontApi]::AddFontResource($s.destPath)
+      }
+    }
+  }
+  if ($installed.Count -gt 0 -or $registered -gt 0) {
+    [void][AgyKitFontApi]::SendNotifyMessage([IntPtr]0xffff, 0x001D, [IntPtr]::Zero, [IntPtr]::Zero)
+  }
+} finally {
+  if ($null -ne $sk) { $sk.Dispose() }
+}
+@{ installed = $installed; registered = $registered } | ConvertTo-Json -Compress
+`;
+    const res = runPowerShellEncoded(psScript, 180000);
+    if (res.status !== 0) {
+      const msg = (res.stderr || res.stdout || "").trim();
+      console.warn(`[warn] Win98 pixel font install skipped: ${msg || `exit ${res.status}`}`);
+      return { ok: false, error: msg };
+    }
+    try {
+      const parsed = JSON.parse(String(res.stdout || "").trim() || "{}");
+      if (Array.isArray(parsed.installed) && parsed.installed.length > 0) {
+        console.log(`Installed Win98 pixel fonts: ${parsed.installed.join(", ")}`);
+      }
+      return { ok: true, ...parsed };
+    } catch {
+      return { ok: true };
+    }
+  } catch (err) {
+    console.warn(`[warn] Win98 pixel font install skipped: ${err?.message || err}`);
+    return { ok: false, error: String(err?.message || err) };
+  }
+}
+
+export function ensureWin32CustomWindowControlsFlag(dryRun = false) {
+  if (process.platform !== "win32") return { skipped: true };
+  if (dryRun) {
+    console.log("[dry-run] ensure --custom-window-controls on Antigravity .lnk shortcuts");
+    return { dryRun: true };
+  }
+
+  const psScript = `
+$ErrorActionPreference = 'SilentlyContinue'
+$wsh = New-Object -ComObject WScript.Shell
+$specs = @(
+  @{ dir = [Environment]::GetFolderPath('Desktop'); recurse = $false; depth = 0 },
+  @{ dir = [Environment]::GetFolderPath('CommonDesktopDirectory'); recurse = $false; depth = 0 },
+  @{ dir = (Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs'); recurse = $true; depth = 2 },
+  @{ dir = (Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar'); recurse = $false; depth = 0 }
+)
+$seen = @{}
+$patched = @()
+$already = @()
+foreach ($spec in $specs) {
+  if (-not $spec.dir -or -not (Test-Path -LiteralPath $spec.dir)) { continue }
+  $dk = ([string]$spec.dir).ToLowerInvariant()
+  if ($seen.ContainsKey($dk)) { continue }
+  $seen[$dk] = $true
+  $items = if ($spec.recurse) {
+    Get-ChildItem -LiteralPath $spec.dir -Filter '*.lnk' -File -Recurse -Depth $spec.depth -ErrorAction SilentlyContinue
+  } else {
+    Get-ChildItem -LiteralPath $spec.dir -Filter '*.lnk' -File -ErrorAction SilentlyContinue
+  }
+  foreach ($item in $items) {
+    try {
+      $sc = $wsh.CreateShortcut($item.FullName)
+      $leaf = [IO.Path]::GetFileName([string]$sc.TargetPath)
+      if ($leaf -ine 'Antigravity.exe' -and $leaf -ine 'Antigravity - Insiders.exe') { continue }
+      $argsStr = [string]$sc.Arguments
+      if ($argsStr -match '--custom-window-controls(?:=|\\s|$)') {
+        $already += $item.FullName
+        continue
+      }
+      $sc.Arguments = if ($argsStr.Trim()) { "$($argsStr.Trim()) --custom-window-controls" } else { '--custom-window-controls' }
+      $sc.Save()
+      $patched += $item.FullName
+    } catch {}
+  }
+}
+@{ patched = $patched; already = $already } | ConvertTo-Json -Compress -Depth 3
+`;
+  try {
+    const res = runPowerShellEncoded(psScript, 15000);
+    if (res.status !== 0) {
+      const msg = (res.stderr || res.stdout || "").trim();
+      console.warn(`[warn] shortcut patch skipped: ${msg || `exit ${res.status}`}`);
+      return { ok: false };
+    }
+    const parsed = JSON.parse(String(res.stdout || "").trim() || "{}");
+    const patched = Array.isArray(parsed.patched) ? parsed.patched : parsed.patched ? [parsed.patched] : [];
+    if (patched.length > 0) {
+      console.log(`Updated ${patched.length} Antigravity shortcut(s) with --custom-window-controls.`);
+    }
+    return { ok: true, patched };
+  } catch (err) {
+    console.warn(`[warn] shortcut patch skipped: ${err?.message || err}`);
+    return { ok: false };
+  }
+}
+
 function installUiZhCapsule(opts, paths) {
   const repoDir = join(paths.scratchDir, "chuanban-antigravity-theme-patch");
   cloneOrPullRepo(REPOS.chuanban, repoDir, opts.dryRun);
@@ -121,6 +331,8 @@ function installUiZhCapsule(opts, paths) {
     if (!opts.fullTheme) {
       console.log(`[dry-run] overlay ${srcUserDir} -> ${destUserDir}`);
     }
+    ensureWin98PixelFonts(true);
+    ensureWin32CustomWindowControlsFlag(true);
     return { id: "ui-zh-capsule", ok: true, dryRun: true };
   }
 
@@ -152,6 +364,11 @@ function installUiZhCapsule(opts, paths) {
       }
       writeFileSync(destFile, nextContent, "utf8");
     }
+  }
+
+  if (!opts.fullTheme) {
+    ensureWin98PixelFonts(false);
+    ensureWin32CustomWindowControlsFlag(false);
   }
 
   return { id: "ui-zh-capsule", ok: true, fullTheme: Boolean(opts.fullTheme) };

@@ -1,7 +1,7 @@
 /* ============================================================================
- * user/custom.css — 1) 快捷指令模糊搜索中文无损覆盖  2) 外观「98」按钮样式  3) Win98 风味清爽主题（仅 Windows）
- * Windows 复用系统自带字体（zero Anthropic fonts）：
- *   - Windows: Tahoma / Microsoft Sans Serif / Microsoft YaHei UI + Lucida Console / Consolas
+ * user/custom.css — 1) 快捷指令模糊搜索中文无损覆盖  2) 外观「98」按钮样式  3) Win98 经典主题（仅 Windows）
+ * Windows 像素字体与原生渲染策略：
+ *   - Windows: Fusion Pixel 12px Prop zh-Hans / Mono zh-Hans（自动安装，SimSun / NSimSun 兜底）
  *   - macOS  : 保持 Antigravity 纯净原生外观与系统字体
  * ============================================================================ */
 
@@ -51,9 +51,9 @@ html:not([data-ag-kit-theme="win98"]) body.dark #ag-live-metrics-tooltip {
  * 2. Classic Win98-Flavor Workstation Theme (html[data-ag-kit-theme="win98"])
  * ============================================================================ */
 html[data-ag-kit-theme="win98"] {
-  --win98-font-ui: 'Tahoma', 'Microsoft Sans Serif', 'Microsoft YaHei UI', sans-serif;
-  --win98-font-prose: 'Tahoma', 'Microsoft Sans Serif', 'Microsoft YaHei UI', sans-serif;
-  --win98-font-mono: 'Lucida Console', 'Consolas', 'Courier New', 'Microsoft YaHei UI', monospace;
+  --win98-font-ui: 'Fusion Pixel 12px Prop zh-Hans', 'Fusion Pixel 12px Proportional', 'Fusion Pixel 12px Proportional zh_hans', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
+  --win98-font-prose: 'Fusion Pixel 12px Prop zh-Hans', 'Fusion Pixel 12px Proportional', 'Fusion Pixel 12px Proportional zh_hans', 'SimSun', 'NSimSun', 'Tahoma', monospace;
+  --win98-font-mono: 'Fusion Pixel 12px Mono zh-Hans', 'Fusion Pixel 12px Monospaced', 'Fusion Pixel 12px Monospaced zh_hans', 'NSimSun', 'SimSun', 'Lucida Console', 'Consolas', monospace;
 
   --win98-face: #D4D0C8;
   --win98-face-btn: #DCD8D0;
@@ -138,11 +138,18 @@ html[data-ag-kit-theme="win98"] :root {
   --focus-ring-color: #000080 !important;
 }
 
-/* 字体绑定（保持 HiDPI 中文清晰；严格放行图标字体与 SVG） */
+/* 像素字体锐利绑定（关闭平滑与 faux-ink 阴影；严格放行代码与图标宿主） */
+html[data-ag-kit-theme="win98"] body {
+  -webkit-font-smoothing: none !important;
+  font-smooth: never;
+  text-shadow: none !important;
+}
+
 html[data-ag-kit-theme="win98"] body,
-html[data-ag-kit-theme="win98"] body :is(p, span, a, button, input, textarea, select, label, li, td, th, h1, h2, h3, h4, h5, h6, [data-lexical-editor="true"]):not(.codicon):not(.google-symbols):not([class*="material-symbols"]):not(svg):not(svg *) {
-  font-family: var(--win98-font-ui);
+html[data-ag-kit-theme="win98"] body :is(p, span, a, button, input, textarea, select, label, li, td, th, h1, h2, h3, h4, h5, h6):not(.codicon):not(.google-symbols):not([class*="material-symbols"]):not([data-ag-win98-icon]):not(svg):not(svg *):not(code):not(pre):not(kbd):not(samp):not(.font-mono):not(.monaco-editor):not(.monaco-editor *):not(.xterm):not(.xterm *):not([data-lexical-editor="true"]) {
+  font-family: var(--win98-font-ui) !important;
   font-variation-settings: normal !important;
+  text-shadow: none !important;
 }
 
 /* 纯正 Win98 0px 硬直角几何（含底下工具栏所有圆角/胶囊按钮，仅保留单选框、开关、头像图、进度环与导航圆点） */
@@ -287,19 +294,77 @@ html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar"] button[aria-expan
   color: #FFFFFF !important;
 }
 
-html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] button {
-  background-color: var(--win98-face) !important;
-  color: var(--win98-ink) !important;
-  box-shadow: var(--win98-raised-sm) !important;
-  margin-left: 2px;
+/* 右上角窗口控制钮：经典 Win98 3D 凸起方块按钮 [_] [□] [×] */
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 0 5px 0 4px !important;
+  background: transparent !important;
 }
 
-html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] button:hover {
-  background-color: var(--win98-face-hi) !important;
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] :is(button, [data-testid="window-control-minimize"], [data-testid="window-control-maximize"], [data-testid="window-control-close"]) {
+  width: 20px !important;
+  height: 18px !important;
+  min-width: 20px !important;
+  min-height: 18px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: #D4D0C8 !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #808080, inset 2px 2px 0 #ECE9D8 !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 12px 12px !important;
+  image-rendering: pixelated !important;
 }
 
-html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] button svg {
-  color: var(--win98-ink) !important;
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] [data-testid="window-control-close"] {
+  margin-left: 3px !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] [data-testid="window-control-close"] > span,
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] [data-testid="window-control-close"]:hover > span {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] :is(button, [data-testid="window-control-minimize"], [data-testid="window-control-maximize"], [data-testid="window-control-close"]):hover {
+  background-color: #E8E5DE !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] :is(button, [data-testid="window-control-minimize"], [data-testid="window-control-maximize"], [data-testid="window-control-close"]):active {
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #FFFFFF !important;
+  transform: translate(1px, 1px) !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] :is(svg, path, .codicon, .google-symbols, [class*="material-symbols"]) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] [data-testid="window-control-minimize"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='2' y='9' width='8' height='2' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] [data-testid="window-control-maximize"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='1' y='1' width='10' height='2' fill='%23000000'/%3E%3Crect x='1' y='3' width='1' height='8' fill='%23000000'/%3E%3Crect x='10' y='3' width='1' height='8' fill='%23000000'/%3E%3Crect x='1' y='10' width='10' height='1' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] [data-testid="window-control-close"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='2' y='2' width='2' height='2' fill='%23000000'/%3E%3Crect x='3' y='3' width='2' height='2' fill='%23000000'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23000000'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23000000'/%3E%3Crect x='8' y='8' width='2' height='2' fill='%23000000'/%3E%3Crect x='8' y='2' width='2' height='2' fill='%23000000'/%3E%3Crect x='7' y='3' width='2' height='2' fill='%23000000'/%3E%3Crect x='3' y='7' width='2' height='2' fill='%23000000'/%3E%3Crect x='2' y='8' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") !important;
 }
 
 /* 对话读屏白纸工作区与 Win98 经典 InfoBk (#FFFFE1) 记事便签消息盒 */
@@ -839,4 +904,24 @@ html[data-ag-kit-theme="win98"] [data-ag-win98-icon="app"] {
 /* chat: Bright Yellow & White Win98 Speech Balloon */
 html[data-ag-kit-theme="win98"] [data-ag-win98-icon="chat"] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='9' fill='%23000000'/%3E%3Crect x='4' y='11' width='4' height='3' fill='%23000000'/%3E%3Crect x='2' y='3' width='12' height='7' fill='%23FFFF80'/%3E%3Crect x='5' y='10' width='2' height='2' fill='%23FFFF80'/%3E%3Crect x='4' y='5' width='8' height='1' fill='%230000FF'/%3E%3Crect x='4' y='7' width='6' height='1' fill='%230000FF'/%3E%3C/svg%3E") !important;
+}
+
+/* pin: Bright Win98 Red Pushpin + Silver Needle */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="pin"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='6' height='3' fill='%23000000'/%3E%3Crect x='6' y='2' width='4' height='1' fill='%23FF0000'/%3E%3Crect x='6' y='2' width='2' height='1' fill='%23FFFFFF'/%3E%3Crect x='6' y='4' width='4' height='3' fill='%23000000'/%3E%3Crect x='7' y='4' width='2' height='3' fill='%23FF0000'/%3E%3Crect x='3' y='7' width='10' height='3' fill='%23000000'/%3E%3Crect x='4' y='8' width='8' height='1' fill='%23FF0000'/%3E%3Crect x='7' y='10' width='2' height='5' fill='%23000000'/%3E%3Crect x='7' y='10' width='1' height='4' fill='%23C0C0C0'/%3E%3C/svg%3E") !important;
+}
+
+/* archive: Classic Win98 Tan Filing Box + Navy Label */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="archive"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='14' height='4' fill='%23000000'/%3E%3Crect x='2' y='3' width='12' height='2' fill='%23FFFF80'/%3E%3Crect x='2' y='6' width='12' height='8' fill='%23000000'/%3E%3Crect x='3' y='6' width='10' height='7' fill='%23D4A040'/%3E%3Crect x='3' y='6' width='10' height='1' fill='%23804000'/%3E%3Crect x='5' y='8' width='6' height='3' fill='%23000080'/%3E%3Crect x='6' y='9' width='4' height='1' fill='%23FFFFFF'/%3E%3C/svg%3E") !important;
+}
+
+/* rename: Win98 Bright Yellow Pencil + Pink Eraser */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="rename"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='11' y='1' width='4' height='4' fill='%23000000'/%3E%3Crect x='12' y='2' width='2' height='2' fill='%23FF80A0'/%3E%3Crect x='9' y='3' width='4' height='4' fill='%23000000'/%3E%3Crect x='10' y='4' width='2' height='2' fill='%23C0C0C0'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23000000'/%3E%3Crect x='4' y='7' width='5' height='5' fill='%23000000'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23FFFF00'/%3E%3Crect x='5' y='8' width='3' height='3' fill='%23FFFF00'/%3E%3Crect x='2' y='10' width='4' height='4' fill='%23000000'/%3E%3Crect x='3' y='11' width='2' height='2' fill='%23D4A040'/%3E%3Crect x='1' y='13' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") !important;
+}
+
+/* trash: Classic Win98 Recycle Bin */
+html[data-ag-kit-theme="win98"] [data-ag-win98-icon="trash"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='6' height='2' fill='%23000000'/%3E%3Crect x='6' y='2' width='4' height='1' fill='%23C0C0C0'/%3E%3Crect x='2' y='3' width='12' height='2' fill='%23000000'/%3E%3Crect x='3' y='4' width='10' height='1' fill='%23FFFFFF'/%3E%3Crect x='3' y='5' width='10' height='10' fill='%23000000'/%3E%3Crect x='4' y='6' width='8' height='8' fill='%23C0C0C0'/%3E%3Crect x='4' y='6' width='2' height='8' fill='%23FFFFFF'/%3E%3Crect x='6' y='8' width='4' height='4' fill='%2300C000'/%3E%3Crect x='7' y='9' width='2' height='2' fill='%23FFFF00'/%3E%3C/svg%3E") !important;
 }
