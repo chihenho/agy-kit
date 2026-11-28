@@ -153,7 +153,8 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   for (const [, body] of svgDataUris) {
     assert.equal(body.includes("#"), false, "SVG data URI must encode # as %23");
   }
-  assert.ok(customCss.includes("Fusion Pixel 12px"));
+  assert.ok(customCss.includes("WenQuanYi Bitmap Song 14px"));
+  assert.ok(customCss.includes("文泉驿点阵宋体14px"));
   assert.ok(customCss.includes("SimSun"));
   assert.equal(/\[data-ag-os="darwin"\]/.test(customCss), false);
   assert.equal(/Anthropic\s+(?:Serif|Mono)/i.test(customCss), false);
@@ -161,6 +162,7 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   const installersJsPath = join(REPO_ROOT, "src", "installers.mjs");
   const installersJs = readFileSync(installersJsPath, "utf8");
   assert.ok(installersJs.includes("ensureWin98PixelFonts"));
+  assert.ok(installersJs.includes("WenQuanYi.Bitmap.Song.14px.ttf"));
   assert.ok(installersJs.includes("ensureWin32CustomWindowControlsFlag"));
   const instSyntax = spawnSync(process.execPath, ["--check", installersJsPath], { encoding: "utf8" });
   assert.equal(instSyntax.status, 0, instSyntax.stderr);

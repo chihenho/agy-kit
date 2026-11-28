@@ -254,16 +254,16 @@ export function needsUiCoreUpgrade(repoDir, themePatchDir) {
 
 const WIN98_PIXEL_FONTS = [
   {
-    file: "fusion-pixel-12px-proportional-zh_hans.otf",
-    title: "Fusion Pixel 12px Proportional zh_hans (OpenType)",
-    zipUrl:
-      "https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-12px-proportional-otf-v2026.11.10.zip",
+    file: "WenQuanYi.Bitmap.Song.14px.ttf",
+    title: "WenQuanYi Bitmap Song 14px (TrueType)",
+    url:
+      "https://github.com/AmusementClub/WenQuanYi-Bitmap-Song-TTF/releases/download/v1.0.0-RC1-Build1/WenQuanYi.Bitmap.Song.14px.ttf",
   },
   {
-    file: "fusion-pixel-12px-monospaced-zh_hans.otf",
-    title: "Fusion Pixel 12px Monospaced zh_hans (OpenType)",
-    zipUrl:
-      "https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-12px-monospaced-otf-v2026.11.10.zip",
+    file: "WenQuanYi.Bitmap.Song.12px.ttf",
+    title: "WenQuanYi Bitmap Song 12px (TrueType)",
+    url:
+      "https://github.com/AmusementClub/WenQuanYi-Bitmap-Song-TTF/releases/download/v1.0.0-RC1-Build1/WenQuanYi.Bitmap.Song.12px.ttf",
   },
 ];
 
@@ -279,7 +279,7 @@ function runPowerShellEncoded(script, timeout = 120000) {
 export function ensureWin98PixelFonts(dryRun = false) {
   if (process.platform !== "win32") return { skipped: true };
   if (dryRun) {
-    console.log("[dry-run] ensure Win98 pixel fonts (Fusion Pixel 12px zh_hans)");
+    console.log("[dry-run] ensure Win98 bitmap fonts (WenQuanYi Bitmap Song 14px/12px)");
     return { dryRun: true };
   }
 
@@ -292,19 +292,18 @@ export function ensureWin98PixelFonts(dryRun = false) {
     const psSpecs = WIN98_PIXEL_FONTS.map((f) => ({
       file: f.file,
       title: f.title,
-      zipUrl: f.zipUrl,
+      url: f.url,
       destPath: join(fontsDir, f.file),
     }));
 
     if (missing.length > 0) {
-      console.log(`Downloading Win98 pixel fonts (${missing.map((m) => m.file).join(", ")})...`);
+      console.log(`Downloading Win98 bitmap fonts (${missing.map((m) => m.file).join(", ")})...`);
     }
 
     const specsJson = JSON.stringify(psSpecs);
     const psScript = `
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -322,13 +321,13 @@ $registered = 0
 try {
   foreach ($s in $specs) {
     if (-not (Test-Path -LiteralPath $s.destPath)) {
-      $tmpZip = Join-Path ([IO.Path]::GetTempPath()) ("agy-kit-font-" + [Guid]::NewGuid().ToString("N") + ".zip")
+      $tmpFile = Join-Path ([IO.Path]::GetTempPath()) ("agy-kit-font-" + [Guid]::NewGuid().ToString("N") + ".ttf")
       try {
         $downloaded = $false
         $curlCmd = Get-Command curl.exe -ErrorAction SilentlyContinue
         if ($null -ne $curlCmd) {
-          & $curlCmd.Source -fsSL --retry 2 --connect-timeout 20 --max-time 120 -A "agy-kit" -o $tmpZip $s.zipUrl 2>$null
-          if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $tmpZip) -and ((Get-Item -LiteralPath $tmpZip).Length -gt 0)) {
+          & $curlCmd.Source -fsSL --retry 2 --connect-timeout 20 --max-time 120 -A "agy-kit" -o $tmpFile $s.url 2>$null
+          if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $tmpFile) -and ((Get-Item -LiteralPath $tmpFile).Length -gt 0)) {
             $downloaded = $true
           }
         }
@@ -336,24 +335,15 @@ try {
           $wc = New-Object System.Net.WebClient
           try {
             $wc.Headers.Add('User-Agent', 'agy-kit')
-            $wc.DownloadFile($s.zipUrl, $tmpZip)
+            $wc.DownloadFile($s.url, $tmpFile)
           } finally {
             $wc.Dispose()
           }
         }
-        $zip = [System.IO.Compression.ZipFile]::OpenRead($tmpZip)
-        try {
-          $entry = $zip.Entries | Where-Object { ([IO.Path]::GetFileName($_.FullName)) -ieq $s.file } | Select-Object -First 1
-          if ($null -eq $entry) { throw "Entry not found: $($s.file)" }
-          $inStream = $entry.Open()
-          $outStream = [IO.File]::Create($s.destPath)
-          try { $inStream.CopyTo($outStream) } finally { $outStream.Dispose(); $inStream.Dispose() }
-          $installed += $s.file
-        } finally {
-          $zip.Dispose()
-        }
+        Move-Item -LiteralPath $tmpFile -Destination $s.destPath -Force
+        $installed += $s.file
       } finally {
-        if (Test-Path -LiteralPath $tmpZip) { Remove-Item -LiteralPath $tmpZip -Force -ErrorAction SilentlyContinue }
+        if (Test-Path -LiteralPath $tmpFile) { Remove-Item -LiteralPath $tmpFile -Force -ErrorAction SilentlyContinue }
       }
     }
     if ($null -ne $sk -and (Test-Path -LiteralPath $s.destPath)) {

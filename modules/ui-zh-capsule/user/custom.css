@@ -1,7 +1,7 @@
 /* ============================================================================
  * user/custom.css — 1) 快捷指令模糊搜索中文无损覆盖  2) 外观「98」按钮样式  3) Win98 经典主题（仅 Windows）
  * Windows 像素字体与原生渲染策略：
- *   - Windows: Fusion Pixel 12px Prop zh-Hans / Mono zh-Hans（自动安装，SimSun / NSimSun 兜底）
+ *   - Windows: WenQuanYi Bitmap Song 14px / 12px（文泉驿点阵宋体，自动安装，SimSun / NSimSun 兜底）
  *   - macOS  : 保持 Antigravity 纯净原生外观与系统字体
  * ============================================================================ */
 
@@ -51,9 +51,9 @@ html:not([data-ag-kit-theme="win98"]) body.dark #ag-live-metrics-tooltip {
  * 2. Classic Win98-Flavor Workstation Theme (html[data-ag-kit-theme="win98"])
  * ============================================================================ */
 html[data-ag-kit-theme="win98"] {
-  --win98-font-ui: 'Fusion Pixel 12px Prop zh-Hans', 'Fusion Pixel 12px Proportional', 'Fusion Pixel 12px Proportional zh_hans', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
-  --win98-font-prose: 'Fusion Pixel 12px Prop zh-Hans', 'Fusion Pixel 12px Proportional', 'Fusion Pixel 12px Proportional zh_hans', 'SimSun', 'NSimSun', 'Tahoma', monospace;
-  --win98-font-mono: 'Fusion Pixel 12px Mono zh-Hans', 'Fusion Pixel 12px Monospaced', 'Fusion Pixel 12px Monospaced zh_hans', 'NSimSun', 'SimSun', 'Lucida Console', 'Consolas', monospace;
+  --win98-font-ui: 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'SimSun', 'NSimSun', 'MS Sans Serif', 'Tahoma', monospace;
+  --win98-font-prose: 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'SimSun', 'NSimSun', 'Tahoma', monospace;
+  --win98-font-mono: 'Consolas', 'Lucida Console', 'WenQuanYi Bitmap Song 14px', '文泉驿点阵宋体14px', 'WenQuanYi Bitmap Song 12px', '文泉驿点阵宋体12px', 'NSimSun', 'SimSun', monospace;
 
   --win98-face: #D4D0C8;
   --win98-face-btn: #DCD8D0;
