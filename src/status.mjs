@@ -13,6 +13,7 @@ function readJsonVersion(filePath) {
 }
 
 function readKitTheme(filePath) {
+  if (process.platform !== "win32") return "native";
   try {
     if (!existsSync(filePath)) return "native";
     const obj = JSON.parse(readFileSync(filePath, "utf8").replace(/^\uFEFF/, ""));

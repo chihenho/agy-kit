@@ -23,6 +23,8 @@
     return 'linux';
   }
 
+  const IS_WINDOWS = detectOsName() === 'win32';
+
   function removeStaleAssets() {
     const staleCap = document.getElementById('ag-kit-top-capsule');
     if (staleCap) staleCap.remove();
@@ -212,8 +214,9 @@
     if (mirror.disabled) mirror.disabled = false;
   }
 
-  // 4. Win98 主题状态控制与标题栏同步
+  // 4. Win98 主题状态控制与标题栏同步（仅 Windows 启用，macOS/Linux 保持纯净原生外观）
   function getInitialKitTheme() {
+    if (!IS_WINDOWS) return 'native';
     try {
       const saved = Storage.prototype.getItem.call(localStorage, KIT_THEME_STORAGE_KEY);
       if (saved === 'win98' || saved === 'native') return saved;
@@ -276,18 +279,29 @@
     if (!htmlEl.getAttribute('data-ag-os')) {
       htmlEl.setAttribute('data-ag-os', detectOsName());
     }
-    if (theme === 'win98') {
+    const effective = IS_WINDOWS && theme === 'win98' ? 'win98' : 'native';
+    if (!IS_WINDOWS) {
+      try {
+        Storage.prototype.removeItem.call(localStorage, KIT_THEME_STORAGE_KEY);
+      } catch (e) {}
+      document.querySelectorAll(`button[${WIN98_BTN_ATTR}="1"]`).forEach((b) => b.remove());
+    }
+    if (effective === 'win98') {
       if (htmlEl.getAttribute('data-ag-kit-theme') !== 'win98') {
         htmlEl.setAttribute('data-ag-kit-theme', 'win98');
       }
     } else if (htmlEl.hasAttribute('data-ag-kit-theme')) {
       htmlEl.removeAttribute('data-ag-kit-theme');
     }
-    syncDesktopSurfacesForKitTheme(theme);
+    syncDesktopSurfacesForKitTheme(effective);
     syncWin98ButtonState();
   }
 
   function setKitTheme(theme) {
+    if (!IS_WINDOWS) {
+      applyKitTheme('native');
+      return;
+    }
     const next = theme === 'native' ? 'native' : 'win98';
     try {
       Storage.prototype.setItem.call(localStorage, KIT_THEME_STORAGE_KEY, next);
@@ -339,6 +353,12 @@
       if (sysBtn.getAttribute('aria-label') !== labels.sys) sysBtn.setAttribute('aria-label', labels.sys);
       if (lightBtn.getAttribute('aria-label') !== labels.light) lightBtn.setAttribute('aria-label', labels.light);
       if (darkBtn.getAttribute('aria-label') !== labels.dark) darkBtn.setAttribute('aria-label', labels.dark);
+
+      if (!IS_WINDOWS) {
+        const staleBtn = group.querySelector(`button[${WIN98_BTN_ATTR}="1"]`);
+        if (staleBtn) staleBtn.remove();
+        continue;
+      }
 
       for (const nativeBtn of [sysBtn, lightBtn, darkBtn]) {
         if (!nativeBtn.__ag_kit_native_exit_bound) {

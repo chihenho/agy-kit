@@ -121,13 +121,13 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   const customCss = readFileSync(join(userDir, "custom.css"), "utf8");
   assert.ok(customCss.includes('data-ag-kit-theme="win98"'));
   assert.ok(customCss.includes("Tahoma"));
-  assert.ok(customCss.includes("Geneva"));
-  assert.ok(customCss.includes("Monaco"));
   assert.ok(customCss.includes("Lucida Console"));
+  assert.equal(/\[data-ag-os="darwin"\]/.test(customCss), false);
   assert.equal(/Anthropic\s+(?:Serif|Mono)/i.test(customCss), false);
 
   const customJsPath = join(userDir, "custom.js");
   const customJs = readFileSync(customJsPath, "utf8");
+  assert.ok(customJs.includes("IS_WINDOWS"));
   assert.ok(customJs.includes("stripAnthropicFontFaces"));
   assert.ok(customJs.includes("ag-kit-win98-btn"));
   assert.ok(customJs.includes("ag-kit-custom-style"));

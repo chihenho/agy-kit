@@ -1,8 +1,8 @@
 /* ============================================================================
- * user/custom.css — 1) 快捷指令模糊搜索中文无损覆盖  2) 外观「98」按钮样式  3) Win98 风味清爽主题
- * 字体复用 OS 自带经典像素/无衬线与等宽家族（零外挂、零 Anthropic 字体）：
+ * user/custom.css — 1) 快捷指令模糊搜索中文无损覆盖  2) 外观「98」按钮样式  3) Win98 风味清爽主题（仅 Windows）
+ * Windows 复用系统自带字体（zero Anthropic fonts）：
  *   - Windows: Tahoma / Microsoft Sans Serif / Microsoft YaHei UI + Lucida Console / Consolas
- *   - macOS  : Geneva / Tahoma / STHeiti Medium / Hiragino Sans GB + Monaco / Andale Mono
+ *   - macOS  : 保持 Antigravity 纯净原生外观与系统字体
  * ============================================================================ */
 
 /* --- 1. Always-on: 快捷指令 (/) 与提及菜单模糊筛选高亮中文覆盖 --- */
@@ -73,12 +73,6 @@ html[data-ag-kit-theme="win98"] {
   --win98-raised-sm: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #8E8B83;
   --win98-sunken-sm: inset 1px 1px 0 #ACA899, inset -1px -1px 0 #FFFFFF;
   --win98-window: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040, inset 2px 2px 0 #E6E3DC, inset -2px -2px 0 #8E8B83;
-}
-
-html[data-ag-kit-theme="win98"][data-ag-os="darwin"] {
-  --win98-font-ui: 'Geneva', 'Tahoma', 'STHeiti Medium', 'Hiragino Sans GB', sans-serif;
-  --win98-font-prose: 'Geneva', 'Tahoma', 'Hiragino Sans GB', 'PingFang SC', sans-serif;
-  --win98-font-mono: 'Monaco', 'Andale Mono', 'Menlo', 'Hiragino Sans GB', monospace;
 }
 
 html[data-ag-kit-theme="win98"],
