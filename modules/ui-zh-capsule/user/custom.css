@@ -56,7 +56,8 @@ html[data-ag-kit-theme="win98"] {
   --win98-font-mono: 'Lucida Console', 'Consolas', 'Courier New', 'Microsoft YaHei UI', monospace;
 
   --win98-face: #D4D0C8;
-  --win98-face-hi: #E6E3DC;
+  --win98-face-btn: #DCD8D0;
+  --win98-face-hi: #E8E5DE;
   --win98-face-lo: #C8C4BC;
   --win98-paper: #FAF9F6;
   --win98-white: #FFFFFF;
@@ -137,15 +138,15 @@ html[data-ag-kit-theme="win98"] :root {
   --focus-ring-color: #0A246A !important;
 }
 
-/* 字体绑定（不强制关闭 HiDPI 抗锯齿，保持中文干净清晰；严格放行图标字体与 SVG） */
+/* 字体绑定（保持 HiDPI 中文清晰；严格放行图标字体与 SVG） */
 html[data-ag-kit-theme="win98"] body,
 html[data-ag-kit-theme="win98"] body :is(p, span, a, button, input, textarea, select, label, li, td, th, h1, h2, h3, h4, h5, h6, [data-lexical-editor="true"]):not(.codicon):not(.google-symbols):not([class*="material-symbols"]):not(svg):not(svg *) {
   font-family: var(--win98-font-ui);
   font-variation-settings: normal !important;
 }
 
-/* 利落 2px 微直角几何（排除拨动开关、单选框与环形 SVG） */
-html[data-ag-kit-theme="win98"] :is(.rounded, .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, button, input:not([type="radio"]):not([type="checkbox"]), textarea, select, [role="dialog"], [role="menu"], [role="listbox"], .agy-card, .agy-user-bubble, .surface-composer-card, pre, code, .inline-pill):not([role="switch"]):not([role="switch"] *) {
+/* 利落 2px 微直角几何（含方向圆角如 rounded-tl-xl，显式保留开关与圆形滚动点） */
+html[data-ag-kit-theme="win98"] :is(.rounded, [class*="rounded-"], button, input:not([type="radio"]):not([type="checkbox"]), textarea, select, [role="dialog"], [role="menu"], [role="listbox"], .agy-card, .agy-user-bubble, .surface-composer-card, pre, code, .inline-pill):not(.rounded-full):not([role="switch"]):not([role="switch"] *) {
   border-radius: 2px !important;
 }
 
@@ -166,8 +167,50 @@ html[data-ag-kit-theme="win98"] aside.bg-sidebar {
   box-shadow: inset -1px 0 0 #FFFFFF !important;
 }
 
+/* --- 左侧栏 3D Win98 按钮感（+ 新建对话、自动化任务、技能与自定义、系统设置及顶栏工具钮） --- */
+html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *) {
+  background-color: var(--win98-face-btn) !important;
+  color: var(--win98-ink) !important;
+  border: 1px solid #8E8B83 !important;
+  box-shadow: var(--win98-raised-sm) !important;
+  transition: background-color 80ms ease;
+}
+
+html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *):hover {
+  background-color: var(--win98-face-hi) !important;
+}
+
+html[data-ag-kit-theme="win98"] :is([data-testid="conversation-list-sidebar"], .bg-sidebar:not([data-testid="settings-sidebar"])) :is(button, a):not([data-testid="conversation-row-sidebar"]):not([data-testid="conversation-row-history"]):not(.agy-sidebar-row):not([data-testid="project-header"]):not([data-selected="true"]):not([data-testid="conversation-row-sidebar"] *):not([data-testid="conversation-row-history"] *):not(.agy-sidebar-row *):active {
+  box-shadow: var(--win98-sunken-sm) !important;
+  transform: translate(1px, 1px);
+}
+
+/* 项目折叠标题栏：Explorer Coolbar 悬停浮雕质感 */
+html[data-ag-kit-theme="win98"] button[data-testid="project-header"] {
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+html[data-ag-kit-theme="win98"] button[data-testid="project-header"]:hover {
+  background-color: var(--win98-face-hi) !important;
+  border-color: #8E8B83 !important;
+  box-shadow: var(--win98-raised-sm) !important;
+}
+
+html[data-ag-kit-theme="win98"] button[data-testid="project-header"]:active {
+  box-shadow: var(--win98-sunken-sm) !important;
+}
+
+/* 对话列表行：悬停立体高亮 + 选中态经典深蓝 #0A246A */
+html[data-ag-kit-theme="win98"] :is(.agy-sidebar-row, [data-testid="conversation-row-sidebar"], [data-testid="conversation-row-history"]) {
+  border: 1px solid transparent !important;
+}
+
 html[data-ag-kit-theme="win98"] :is(.agy-sidebar-row, [data-testid="conversation-row-sidebar"], [data-testid="conversation-row-history"]):not([data-selected="true"]):hover {
   background-color: var(--win98-face-hi) !important;
+  border-color: #B8B4AC !important;
+  box-shadow: inset 1px 1px 0 #FFFFFF !important;
 }
 
 html[data-ag-kit-theme="win98"] .agy-sidebar-row[data-selected="true"],
@@ -175,6 +218,7 @@ html[data-ag-kit-theme="win98"] [data-testid="conversation-row-sidebar"][data-se
 html[data-ag-kit-theme="win98"] [data-testid="conversation-row-history"][data-selected="true"] {
   background-color: var(--win98-navy) !important;
   color: #FFFFFF !important;
+  border-color: #06184A !important;
   box-shadow: none !important;
 }
 
@@ -182,10 +226,9 @@ html[data-ag-kit-theme="win98"] :is(.agy-sidebar-row[data-selected="true"], [dat
   color: #FFFFFF !important;
 }
 
-/* 顶部菜单栏与会话顶栏：统一整条清爽银灰 Win98 工具条（彻底告别左上角断层蓝块） */
+/* 顶部菜单栏与窗口顶栏（仅全宽 header 加底边线，彻底消除左上角菜单半截横线断层） */
 html[data-ag-kit-theme="win98"] .agy-titlebar,
-html[data-ag-kit-theme="win98"] body > div header:not([role="dialog"] header):not(article header),
-html[data-ag-kit-theme="win98"] div:has(> [data-testid="title-menu-bar-item"]):not([role="dialog"]) {
+html[data-ag-kit-theme="win98"] body > div header:not([role="dialog"] header):not(article header) {
   background: var(--win98-face) !important;
   background-color: var(--win98-face) !important;
   color: var(--win98-ink) !important;
@@ -195,6 +238,21 @@ html[data-ag-kit-theme="win98"] div:has(> [data-testid="title-menu-bar-item"]):n
 
 html[data-ag-kit-theme="win98"] :is(.agy-titlebar, body > div header:not([role="dialog"] header):not(article header)) :is(span, button, a, svg) {
   color: var(--win98-ink) !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(.agy-titlebar, body > div header:not([role="dialog"] header):not(article header)) button:not([data-testid="custom-window-controls"] button):not([data-testid="title-menu-bar-item"]) {
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(.agy-titlebar, body > div header:not([role="dialog"] header):not(article header)) button:not([data-testid="custom-window-controls"] button):not([data-testid="title-menu-bar-item"]):hover {
+  background-color: var(--win98-face-hi) !important;
+  border-color: #8E8B83 !important;
+  box-shadow: var(--win98-raised-sm) !important;
+}
+
+html[data-ag-kit-theme="win98"] :is(.agy-titlebar, body > div header:not([role="dialog"] header):not(article header)) button:not([data-testid="custom-window-controls"] button):not([data-testid="title-menu-bar-item"]):active {
+  box-shadow: var(--win98-sunken-sm) !important;
 }
 
 html[data-ag-kit-theme="win98"] [data-testid="title-menu-bar-item"]:hover,
@@ -223,7 +281,7 @@ html[data-ag-kit-theme="win98"] [data-testid="custom-window-controls"] button sv
   color: var(--win98-ink) !important;
 }
 
-/* 对话读屏白纸工作区、用户气泡、行内代码与表格 */
+/* 对话读屏白纸工作区、单层利落用户气泡、行内代码与表格 */
 html[data-ag-kit-theme="win98"] [data-testid="conversation-view"],
 html[data-ag-kit-theme="win98"] [data-testid="side-question-tab-conversation"] {
   background-color: var(--win98-paper) !important;
@@ -236,12 +294,18 @@ html[data-ag-kit-theme="win98"] :is([data-markdown-root], [data-testid="user-mes
   line-height: 1.65;
 }
 
-html[data-ag-kit-theme="win98"] .agy-user-bubble,
-html[data-ag-kit-theme="win98"] [data-testid="user-message-content"] {
+html[data-ag-kit-theme="win98"] .agy-user-bubble {
   background-color: #EFECE6 !important;
   color: var(--win98-ink) !important;
   border: 1px solid #B8B4AC !important;
   box-shadow: inset 1px 1px 0 #FFFFFF !important;
+}
+
+html[data-ag-kit-theme="win98"] .agy-user-bubble [data-testid="user-message-content"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* 代码块与行内代码（保留 Monaco / xterm 原生语法配色） */
@@ -286,7 +350,7 @@ html[data-ag-kit-theme="win98"] [data-markdown-root] tr:nth-child(even) td {
   background-color: #F7F6F2 !important;
 }
 
-/* 底部输入框 Win98 银灰面板 + 纯白内嵌编辑区（仅一层凹槽，不嵌套双框） */
+/* 底部输入框 Win98 银灰面板 + 纯白内嵌编辑区 */
 html[data-ag-kit-theme="win98"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer) {
   background-color: var(--win98-face) !important;
   padding: 5px !important;
@@ -307,18 +371,18 @@ html[data-ag-kit-theme="win98"] [data-lexical-editor="true"] {
   color: var(--win98-ink) !important;
 }
 
-html[data-ag-kit-theme="win98"] :is([role="dialog"] button, [id="antigravity.agentSidePanelInputBox"] button, button[data-testid="input-cancel-button"]):not([role="switch"]):not([data-testid="custom-window-controls"] button):not([data-testid="send-button"]):not(.agy-send-button) {
+html[data-ag-kit-theme="win98"] :is([id="antigravity.agentSidePanelInputBox"] button, button[data-testid="input-cancel-button"]):not([role="switch"]):not([data-testid="send-button"]):not(.agy-send-button) {
   background-color: var(--win98-face) !important;
   color: var(--win98-ink) !important;
   border: 1px solid #8E8B83 !important;
   box-shadow: var(--win98-raised-sm) !important;
 }
 
-html[data-ag-kit-theme="win98"] :is([role="dialog"] button, [id="antigravity.agentSidePanelInputBox"] button):not([role="switch"]):not([data-testid="custom-window-controls"] button):not([data-testid="send-button"]):not(.agy-send-button):hover {
+html[data-ag-kit-theme="win98"] [id="antigravity.agentSidePanelInputBox"] button:not([role="switch"]):not([data-testid="send-button"]):not(.agy-send-button):hover {
   background-color: var(--win98-face-hi) !important;
 }
 
-html[data-ag-kit-theme="win98"] :is([role="dialog"] button, [id="antigravity.agentSidePanelInputBox"] button, button[data-testid="send-button"], .agy-send-button):not([role="switch"]):active {
+html[data-ag-kit-theme="win98"] :is([id="antigravity.agentSidePanelInputBox"] button, button[data-testid="send-button"], .agy-send-button):not([role="switch"]):active {
   box-shadow: var(--win98-sunken-sm) !important;
   transform: translate(1px, 1px);
 }
@@ -373,11 +437,102 @@ html[data-ag-kit-theme="win98"] #ag-live-metrics-tooltip {
   font-family: var(--win98-font-mono) !important;
 }
 
-/* 弹窗、菜单与内置「Token 统计」Win98 系统监视器配色 */
+/* ============================================================================
+ * 3. 设置弹窗、菜单与内置「Token 统计」（清晰扁平导航 + 高对比选中态 + 立体动作钮）
+ * ============================================================================ */
 html[data-ag-kit-theme="win98"] :is([role="dialog"], [role="menu"], [role="listbox"], .settings-modal-container, .ag-ctx-card) {
   background-color: var(--win98-face) !important;
   color: var(--win98-ink) !important;
   box-shadow: var(--win98-window), 0 8px 24px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* 设置弹窗左侧导航栏：回归扁平 Win98 列表，深蓝选中项一目了然 */
+html[data-ag-kit-theme="win98"] [data-testid="settings-sidebar"] {
+  background-color: var(--win98-face) !important;
+  border-right: 1px solid #8E8B83 !important;
+  box-shadow: inset -1px 0 0 #FFFFFF !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="settings-sidebar"] :is(button, a),
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: var(--win98-ink) !important;
+  transform: none !important;
+}
+
+html[data-ag-kit-theme="win98"] [data-testid="settings-sidebar"] :is(button, a):hover,
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn:hover {
+  background-color: var(--win98-face-hi) !important;
+  border-color: #8E8B83 !important;
+  box-shadow: var(--win98-raised-sm) !important;
+}
+
+html[data-ag-kit-theme="win98"] .settings-modal-container:not([data-ag-token-tab-active="1"]) [data-testid="settings-sidebar"] :is(.bg-sidebar-secondary, [aria-current="page"], [data-selected="true"]),
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn[data-active="1"] {
+  background-color: var(--win98-navy) !important;
+  border-color: #06184A !important;
+  box-shadow: none !important;
+  color: #FFFFFF !important;
+}
+
+html[data-ag-kit-theme="win98"] .settings-modal-container:not([data-ag-token-tab-active="1"]) [data-testid="settings-sidebar"] :is(.bg-sidebar-secondary, [aria-current="page"], [data-selected="true"]) :is(span, svg, div),
+html[data-ag-kit-theme="win98"] #ag-token-nav-btn[data-active="1"] :is(span, svg, div) {
+  color: #FFFFFF !important;
+}
+
+/* 设置右侧滚动画布 */
+html[data-ag-kit-theme="win98"] [data-ag-native-settings-scroll] {
+  background-color: var(--win98-paper) !important;
+}
+
+/* 分段选择器（[排队等待 | 立即发送]、[Enter | Ctrl+Enter]、[系统|浅色|深色|98]、[EN|中文]）：凹槽底座 + 深蓝选中态 */
+html[data-ag-kit-theme="win98"] :is([role="dialog"] [data-slot="toggle-group"], [data-ag-lang-toggle-group="1"]) {
+  background-color: var(--win98-face-lo) !important;
+  padding: 2px !important;
+  border: 1px solid #8E8B83 !important;
+  box-shadow: var(--win98-sunken-sm) !important;
+}
+
+html[data-ag-kit-theme="win98"] :is([role="dialog"] [data-slot="toggle-group"], [data-ag-lang-toggle-group="1"]) > button {
+  background-color: var(--win98-face) !important;
+  color: var(--win98-ink) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-ag-kit-theme="win98"] :is([role="dialog"] [data-slot="toggle-group"], [data-ag-lang-toggle-group="1"]) > button:hover {
+  background-color: var(--win98-face-hi) !important;
+}
+
+html[data-ag-kit-theme="win98"] :is([role="dialog"] [data-slot="toggle-group"], [data-ag-lang-toggle-group="1"]) > button:is([data-pressed], [aria-pressed="true"], [data-state="on"], [aria-checked="true"]) {
+  background-color: var(--win98-navy) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #06184A !important;
+  box-shadow: inset 1px 1px 0 #3B60B8, inset -1px -1px 0 #06184A !important;
+}
+
+html[data-ag-kit-theme="win98"] :is([role="dialog"] [data-slot="toggle-group"], [data-ag-lang-toggle-group="1"]) > button:is([data-pressed], [aria-pressed="true"], [data-state="on"], [aria-checked="true"]) :is(span, svg, path) {
+  color: #FFFFFF !important;
+}
+
+/* 设置右侧紧凑操作钮 / 下拉框 / 关闭钮（严格排除侧栏、分段组与大卡片） */
+html[data-ag-kit-theme="win98"] [role="dialog"] :is(button, [role="combobox"]):not([role="switch"]):not([data-testid="settings-sidebar"] *):not([data-slot="toggle-group"] *):not([data-ag-lang-toggle-group] *):not([class*="flex-col"]) {
+  background-color: var(--win98-face) !important;
+  color: var(--win98-ink) !important;
+  border: 1px solid #8E8B83 !important;
+  box-shadow: var(--win98-raised-sm) !important;
+}
+
+html[data-ag-kit-theme="win98"] [role="dialog"] :is(button, [role="combobox"]):not([role="switch"]):not([data-testid="settings-sidebar"] *):not([data-slot="toggle-group"] *):not([data-ag-lang-toggle-group] *):not([class*="flex-col"]):hover {
+  background-color: var(--win98-face-hi) !important;
+}
+
+html[data-ag-kit-theme="win98"] [role="dialog"] :is(button, [role="combobox"]):not([role="switch"]):not([data-testid="settings-sidebar"] *):not([data-slot="toggle-group"] *):not([data-ag-lang-toggle-group] *):not([class*="flex-col"]):active {
+  box-shadow: var(--win98-sunken-sm) !important;
+  transform: translate(1px, 1px);
 }
 
 html[data-ag-kit-theme="win98"] :is([role="menuitem"], [role="option"], [data-testid="typeahead-option"]):is(:hover, [data-highlighted], [aria-selected="true"]) {
