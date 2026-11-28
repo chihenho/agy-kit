@@ -242,7 +242,7 @@ html[data-ag-kit-theme="win98"] body :is(p, span, a, button, input, textarea, se
 }
 
 /* 纯正 Win98 0px 硬直角几何（含底下工具栏所有圆角/胶囊按钮；放行单选框、开关、头像图、进度环、导航圆点及气泡/提示框圆角） */
-html[data-ag-kit-theme="win98"] :is(.rounded, [class*="rounded-"], button, [role="button"], [role="combobox"], input:not([type="radio"]):not([type="checkbox"]), textarea, select, [role="dialog"], [role="menu"], [role="listbox"], .agy-card, .surface-composer, .surface-composer *, [id="antigravity.agentSidePanelInputBox"], [id="antigravity.agentSidePanelInputBox"] *, [data-testid="input-box-bottom-toolbar"], [data-testid="input-box-bottom-toolbar"] *, pre, code, .inline-pill):not(input[type="radio"]):not([role="switch"]):not([role="switch"] *):not(img):not([data-testid="conversation-navigator-turn"]):not([data-testid="conversation-navigator-turn"] *):not(.ag-ctx-ring):not(.ag-ctx-ring *):not([data-ag-update-nav-dot="1"]):not(.agy-user-bubble):not(.agy-user-bubble *):not([role="tooltip"]):not([role="tooltip"] *):not([data-slot*="tooltip"]):not([data-slot*="tooltip"] *):not([data-slot*="hover-card"]):not([data-slot*="hover-card"] *):not(#ag-live-metrics-tooltip):not(#ag-live-metrics-tooltip *):not(#ag-ta-tooltip):not(#ag-ta-tooltip *) {
+html[data-ag-kit-theme="win98"] :is(.rounded, [class*="rounded-"], button, [role="button"], [role="combobox"], input:not([type="radio"]):not([type="checkbox"]), textarea, select, [role="dialog"], [role="menu"], [role="listbox"], .agy-card, .surface-composer, .surface-composer *, [id="antigravity.agentSidePanelInputBox"], [id="antigravity.agentSidePanelInputBox"] *, [data-testid="input-box-bottom-toolbar"], [data-testid="input-box-bottom-toolbar"] *, pre, code, .inline-pill):not(input[type="radio"]):not([role="switch"]):not([role="switch"] *):not(img):not([data-testid="conversation-navigator-turn"]):not([data-testid="conversation-navigator-turn"] *):not(.ag-ctx-ring):not(.ag-ctx-ring *):not([data-ag-update-nav-dot="1"]):not(.agy-user-bubble):not(.agy-user-bubble *):not([role="tooltip"]):not([role="tooltip"] *):not([data-slot*="tooltip"]):not([data-slot*="tooltip"] *):not([data-slot*="hover-card"]):not([data-slot*="hover-card"] *):not([data-hover-card-popup]):not([data-hover-card-popup] *):not([data-tooltip-popup]):not([data-tooltip-popup] *):not(#ag-live-metrics-tooltip):not(#ag-live-metrics-tooltip *):not(#ag-ta-tooltip):not(#ag-ta-tooltip *) {
   border-radius: 0 !important;
 }
 
@@ -627,18 +627,16 @@ html[data-ag-kit-theme="win98"] :is(#ag-live-metrics-pill, .ag-live-metrics-pill
   stroke: #A01818 !important;
 }
 
-/* Win98 经典圆角淡黄阴影提示气泡（InfoBk #FFFFE1 + 1px 黑框 + 7px 圆角 + 硬阴影） */
+/* Win98 经典圆角淡黄阴影提示气泡（仅命中真正展开且非空的气泡节点，严禁命中 Base-UI 外层 [data-side] 定位容器） */
 html[data-ag-kit-theme="win98"] :is(
   #ag-live-metrics-tooltip,
   #ag-ta-tooltip,
-  [role="tooltip"],
-  [data-slot="tooltip-content"],
-  [data-slot="tooltip-popup"],
-  [data-tooltip-popup],
-  [data-slot="hover-card-content"],
-  [data-hover-card-popup],
-  [data-side]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input)),
-  [data-popup]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input))
+  [role="tooltip"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="tooltip-content"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="tooltip-popup"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-tooltip-popup]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="hover-card-content"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-hover-card-popup]:not(:empty):not([data-closed]):not([data-state="closed"])
 ) {
   background-color: #FFFFE1 !important;
   color: #000000 !important;
@@ -648,17 +646,13 @@ html[data-ag-kit-theme="win98"] :is(
 }
 
 html[data-ag-kit-theme="win98"] :is(
-  #ag-live-metrics-tooltip,
-  #ag-ta-tooltip,
   [role="tooltip"],
   [data-slot="tooltip-content"],
   [data-slot="tooltip-popup"],
   [data-tooltip-popup],
   [data-slot="hover-card-content"],
-  [data-hover-card-popup],
-  [data-side]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input)),
-  [data-popup]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input))
-) > div {
+  [data-hover-card-popup]
+):is(:empty, [data-closed], [data-state="closed"]) {
   background: transparent !important;
   background-color: transparent !important;
   border-color: transparent !important;
@@ -666,27 +660,23 @@ html[data-ag-kit-theme="win98"] :is(
 }
 
 html[data-ag-kit-theme="win98"] :is(
-  [role="tooltip"],
-  [data-slot="tooltip-content"],
-  [data-slot="tooltip-popup"],
-  [data-tooltip-popup],
-  [data-slot="hover-card-content"],
-  [data-hover-card-popup],
-  [data-side]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input)),
-  [data-popup]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input))
+  [role="tooltip"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="tooltip-content"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="tooltip-popup"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-tooltip-popup]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="hover-card-content"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-hover-card-popup]:not(:empty):not([data-closed]):not([data-state="closed"])
 ) :is(p, span, div) {
   color: #000000 !important;
 }
 
 html[data-ag-kit-theme="win98"] :is(
-  [role="tooltip"],
-  [data-slot="tooltip-content"],
-  [data-slot="tooltip-popup"],
-  [data-tooltip-popup],
-  [data-slot="hover-card-content"],
-  [data-hover-card-popup],
-  [data-side]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input)),
-  [data-popup]:not([role="menu"]):not([role="listbox"]):not([role="dialog"]):not([data-select-popup]):not(:has([role="menuitem"])):not(:has([role="option"])):not(:has(button)):not(:has(input))
+  [role="tooltip"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="tooltip-content"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="tooltip-popup"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-tooltip-popup]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-slot="hover-card-content"]:not(:empty):not([data-closed]):not([data-state="closed"]),
+  [data-hover-card-popup]:not(:empty):not([data-closed]):not([data-state="closed"])
 ) :is([class*="text-muted"], [class*="text-secondary"], .text-muted-foreground) {
   color: #444444 !important;
 }
