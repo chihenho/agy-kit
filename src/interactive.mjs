@@ -21,18 +21,12 @@ export async function promptModuleSelection(kitConfig, lang = "zh") {
         ? "  3) full     — 全部 5 个核心模块（含 pstack 严谨工程剧本）"
         : "  3) full     — All 5 core modules (including pstack)"
     );
-    console.log(
-      isZh
-        ? "  4) creative — 路由 + 省Token + gflow 视频生图 + colab 云端算力"
-        : "  4) creative — router + tokless + gflow + colab"
-    );
-    console.log(isZh ? "  5) custom   — 自定义逐项勾选" : "  5) custom   — Pick modules manually");
+    console.log(isZh ? "  4) custom   — 自定义逐项勾选" : "  4) custom   — Pick modules manually");
 
-    const choice = (await rl.question(isZh ? "\n请选择 [1-5，默认 2]: " : "\nSelect [1-5, default 2]: ")).trim() || "2";
+    const choice = (await rl.question(isZh ? "\n请选择 [1-4，默认 2]: " : "\nSelect [1-4, default 2]: ")).trim() || "2";
     if (choice === "1") return kitConfig.profiles.minimal;
     if (choice === "2") return kitConfig.profiles.standard;
     if (choice === "3") return kitConfig.profiles.full;
-    if (choice === "4") return kitConfig.profiles.creative;
 
     console.log(isZh ? "\n模块列表：" : "\nModules:");
     kitConfig.modules.forEach((m, idx) => {

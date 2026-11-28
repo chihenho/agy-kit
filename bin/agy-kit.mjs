@@ -10,14 +10,14 @@ function printHelp() {
   console.log(
     "agy-kit — Modular Antigravity Starter Kit\n\n" +
       "Usage:\n" +
-      "  agy-kit install [--profile minimal|standard|full|creative] [--modules a,b] [--lang en|zh] [--dry-run]\n" +
+      "  agy-kit install [--profile minimal|standard|full] [--modules a,b] [--lang en|zh] [--dry-run]\n" +
       "  agy-kit update  [--lang en|zh] [--upgrade-ui]\n" +
       "  agy-kit status  [--lang en|zh]\n" +
       "  agy-kit list\n" +
       "  agy-kit dashboard [--days 7|30|90|all] [--lang en|zh] [--json] [--no-open]\n\n" +
       "Options:\n" +
-      "  --profile <name>   minimal | standard | full | creative\n" +
-      "  --modules <csv>    Comma-separated module IDs: skill-router,tokless,pstack,ui-zh-capsule,usage-dashboard,gflow,colab\n" +
+      "  --profile <name>   minimal | standard | full\n" +
+      "  --modules <csv>    Comma-separated module IDs: skill-router,tokless,pstack,ui-zh-capsule,usage-dashboard,gflow\n" +
       "  --lang <en|zh>     Language for installed plugins/UI hints (default: zh if omitted in wizard, else en)\n" +
       "  --full-theme       For ui-zh-capsule: keep upstream full warm-paper theme instead of native theme overlay\n" +
       "  --upgrade-ui       Re-run upstream chuanban installer even if core/daemon.mjs already exists\n" +
@@ -117,7 +117,7 @@ async function main() {
         selected = await promptModuleSelection(kitConfig, opts.lang);
       } else {
         throw new Error(
-          "Non-interactive shell requires --profile <minimal|standard|full|creative> or --modules <csv>."
+          "Non-interactive shell requires --profile <minimal|standard|full> or --modules <csv>."
         );
       }
     } else {

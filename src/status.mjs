@@ -79,23 +79,6 @@ export function collectKitStatus(paths = getDefaultPaths()) {
         ? "skill-only"
         : null;
 
-  const colabBin = findExecutable(["colab"], extraDirs);
-  const hasVaultColab = existsSync(join(paths.vaultDir, "colab-operator", "SKILL.md"));
-  const hasInstalledColab = existsSync(join(paths.configDir, "skills", "colab-operator", "SKILL.md"));
-  const colabRawVer = getCommandVersion(colabBin, ["version"]);
-  const colabSemver = colabRawVer?.match(/(\d+\.\d+\.\d+)/)?.[1] || "cli";
-  const colabVersion = colabBin
-    ? `${colabSemver}${hasVaultColab ? "+vault" : hasInstalledColab ? "+skill" : ""}`
-    : hasVaultColab
-      ? process.platform === "win32"
-        ? "vault/wsl2"
-        : "vault-only"
-      : hasInstalledColab
-        ? process.platform === "win32"
-          ? "skill/wsl2"
-          : "skill-only"
-        : null;
-
   return {
     vaultSkillsCount: vaultCount,
     modules: [
@@ -142,12 +125,6 @@ export function collectKitStatus(paths = getDefaultPaths()) {
         installed: Boolean(gflowBin || hasVaultGflow || hasInstalledGflow),
         version: gflowVersion,
         location: gflowBin || (hasVaultGflow ? paths.vaultDir : join(paths.configDir, "skills")),
-      },
-      {
-        id: "colab",
-        installed: Boolean(colabBin || hasVaultColab || hasInstalledColab),
-        version: colabVersion,
-        location: colabBin || (hasVaultColab ? paths.vaultDir : join(paths.configDir, "skills")),
       },
     ],
   };

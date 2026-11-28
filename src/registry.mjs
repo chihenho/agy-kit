@@ -18,9 +18,6 @@ const ALIASES = {
   "agy-usage-dashboard": "usage-dashboard",
   "gflow-cli": "gflow",
   flow: "gflow",
-  "google-colab-cli": "colab",
-  "colab-cli": "colab",
-  "colab-operator": "colab",
 };
 
 const INSTALL_ORDER = [
@@ -30,7 +27,6 @@ const INSTALL_ORDER = [
   "ui-zh-capsule",
   "usage-dashboard",
   "gflow",
-  "colab",
 ];
 
 export function getKitRoot() {

@@ -10,7 +10,6 @@ const REPOS = {
   pstack: "https://github.com/chihenho/pstack-antigravity.git",
   chuanban: "https://github.com/Anarcadia/chuanban-antigravity-theme-patch.git",
   gflow: "https://github.com/ffroliva/gflow-cli.git",
-  colab: "https://github.com/googlecolab/google-colab-cli.git",
 };
 
 function runCmd(cmd, args, cwd, dryRun = false) {
@@ -649,87 +648,6 @@ function installGflow(opts, paths) {
   return { id: "gflow", ok: true, mode: target.mode, bin: gflowBin, mcp, skills };
 }
 
-function installColab(opts, paths) {
-  const target = resolveSkillsTarget(opts, paths);
-  const repoDir = join(paths.scratchDir, "google-colab-cli");
-  const subpaths = ["skills/colab-operator"];
-  const skills = sparseSyncRepoSkills(REPOS.colab, repoDir, subpaths, target.dir, Boolean(opts.dryRun));
-
-  const extraDirs =
-    process.platform === "win32"
-      ? [paths.localBinDir]
-      : [paths.localBinDir, "/opt/homebrew/bin", "/usr/local/bin"];
-  let colabBin = findExecutable(["colab"], extraDirs);
-  const uvBin = findExecutable(["uv"], extraDirs);
-
-  if (process.platform === "win32" && !colabBin) {
-    if (!opts.dryRun) {
-      console.log(`Synced colab skills (${target.mode}): ${skills.join(", ")}`);
-    }
-    console.log(
-      opts.lang === "zh"
-        ? "提示：google-colab-cli 官方主要支持 macOS / Linux（Windows 如需命令行调度，推荐在 WSL2 中安装）：\n  uv tool install --python \">=3.12\" google-colab-cli --with keyrings.alt && colab usage"
-        : "Note: google-colab-cli officially targets macOS / Linux (WSL2 recommended on Windows). To install the CLI inside WSL2, run:\n  uv tool install --python \">=3.12\" google-colab-cli --with keyrings.alt && colab usage"
-    );
-    return {
-      id: "colab",
-      ok: true,
-      mode: target.mode,
-      cliInstalled: false,
-      skills,
-      dryRun: Boolean(opts.dryRun),
-    };
-  }
-
-  if (opts.dryRun) {
-    if (colabBin) {
-      console.log(`[dry-run] detected existing colab: ${colabBin}`);
-    } else {
-      console.log('[dry-run] uv tool install --python ">=3.12" google-colab-cli --with keyrings.alt');
-    }
-    return { id: "colab", ok: true, dryRun: true };
-  }
-
-  if (!colabBin) {
-    if (!uvBin) {
-      throw new Error("uv is required to install google-colab-cli (https://docs.astral.sh/uv/).");
-    }
-    runCmd(
-      uvBin,
-      ["tool", "install", "--python", ">=3.12", "google-colab-cli", "--with", "keyrings.alt"],
-      undefined,
-      false
-    );
-    colabBin = findExecutable(["colab"], extraDirs);
-  } else {
-    const ver = getCommandVersion(colabBin, ["version"]);
-    console.log(`Detected existing colab: ${colabBin}${ver ? ` (${ver})` : ""}`);
-    if (opts.isUpdate && uvBin) {
-      try {
-        runCmd(uvBin, ["tool", "upgrade", "google-colab-cli"], undefined, false);
-      } catch (err) {
-        console.warn(`[warn] google-colab-cli upgrade skipped: ${err?.message || err}`);
-      }
-    }
-  }
-
-  console.log(`Synced colab skills (${target.mode}): ${skills.join(", ")}`);
-  console.log(
-    opts.lang === "zh"
-      ? "提示：首次使用可执行 `colab usage`（默认即为 `--auth=oauth2`，免 GCP 项目，直接按提示粘贴浏览器授权码）。"
-      : "Tip: run `colab usage` once (`--auth=oauth2` is the default; no GCP project required) and paste the browser auth code."
-  );
-
-  return {
-    id: "colab",
-    ok: true,
-    mode: target.mode,
-    cliInstalled: Boolean(colabBin),
-    bin: colabBin,
-    skills,
-  };
-}
-
 export function runModuleInstallers(selectedIds, opts = {}) {
   const paths = opts.paths || getDefaultPaths();
   const contextOpts = { ...opts, selectedModules: selectedIds };
@@ -743,7 +661,6 @@ export function runModuleInstallers(selectedIds, opts = {}) {
     else if (id === "ui-zh-capsule") results.push(installUiZhCapsule(contextOpts, paths));
     else if (id === "usage-dashboard") results.push(installUsageDashboard(contextOpts, paths));
     else if (id === "gflow") results.push(installGflow(contextOpts, paths));
-    else if (id === "colab") results.push(installColab(contextOpts, paths));
   }
 
   // Refresh agy-skill-router index if present

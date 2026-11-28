@@ -32,12 +32,8 @@ test("registry resolves profiles, aliases, and deterministic install order", () 
     ["skill-router", "tokless", "ui-zh-capsule", "usage-dashboard"]
   );
   assert.deepEqual(
-    resolveSelectedModules({ profile: "creative", kitConfig: cfg }),
-    ["skill-router", "tokless", "gflow", "colab"]
-  );
-  assert.deepEqual(
-    resolveSelectedModules({ modulesCsv: "colab-operator,flow,gflow-cli", kitConfig: cfg }),
-    ["gflow", "colab"]
+    resolveSelectedModules({ modulesCsv: "flow,gflow-cli", kitConfig: cfg }),
+    ["gflow"]
   );
   assert.throws(() => resolveSelectedModules({ modulesCsv: "non-existent", kitConfig: cfg }));
 });
@@ -270,8 +266,6 @@ test("CLI --help, list, and install --dry-run work cleanly", () => {
   assert.equal(listRes.status, 0);
   assert.ok(listRes.stdout.includes("usage-dashboard"));
   assert.ok(listRes.stdout.includes("gflow"));
-  assert.ok(listRes.stdout.includes("colab"));
-  assert.ok(listRes.stdout.includes("creative"));
 
   const dryRes = spawnSync("node", [bin, "install", "--profile", "full", "--dry-run"], {
     encoding: "utf8",
@@ -279,9 +273,9 @@ test("CLI --help, list, and install --dry-run work cleanly", () => {
   assert.equal(dryRes.status, 0);
   assert.ok(dryRes.stdout.includes("[dry-run]"));
 
-  const dryCreative = spawnSync("node", [bin, "install", "--profile", "creative", "--dry-run"], {
+  const dryGflow = spawnSync("node", [bin, "install", "--modules", "gflow", "--dry-run"], {
     encoding: "utf8",
   });
-  assert.equal(dryCreative.status, 0);
-  assert.ok(dryCreative.stdout.includes("[dry-run]"));
+  assert.equal(dryGflow.status, 0);
+  assert.ok(dryGflow.stdout.includes("[dry-run]"));
 });

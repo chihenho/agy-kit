@@ -14,14 +14,12 @@
 | `ui-zh-capsule` | **保留 Antigravity 原生浅/深色外观**，仅注入 1,860+ 词条界面汉化（含 `/` 模糊搜索无损中文）+ 输入框底部实时 `tok/s` 与上下文胶囊（**零修改 `app.asar`**） | [`Anarcadia/chuanban-antigravity-theme-patch`](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) + [`Antigravity-Chinese-Localization`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | MIT |
 | `usage-dashboard` | 纯只读扫描本地 `transcript.jsonl`，生成单文件交互式 HTML 看板（5 档活跃热力图、按模型消耗、缓存命中率、24 小时分布、高消耗会话 Top 15、API 参考费用估算） | 设计灵感源自 [`elviscjn-cjn/antigravity-context-viewer`](https://github.com/elviscjn-cjn/antigravity-context-viewer) | MIT |
 | `gflow` | 驱动 Google Flow（Veo 视频、Imagen / Nano Banana 生图）的终端 CLI、29 工具 MCP 服务及 `gflow-cli` / `video-production` 离线技能 | [`ffroliva/gflow-cli`](https://github.com/ffroliva/gflow-cli) | MIT |
-| `colab` | 官方 Google Colab CLI（macOS / Linux / WSL2）与 `colab-operator` 离线技能，OAuth2 直连个人 Colab CU 算力（免 GCP） | [`googlecolab/google-colab-cli`](https://github.com/googlecolab/google-colab-cli) | Apache-2.0 |
 
-## 四套内置预设
+## 三套内置预设
 
 - `minimal`（极简省流）：`skill-router`, `tokless`
 - `standard`（推荐日常）：`skill-router`, `tokless`, `ui-zh-capsule`, `usage-dashboard`
 - `full`（全家桶）：`skill-router`, `tokless`, `pstack`, `ui-zh-capsule`, `usage-dashboard`
-- `creative`（视频/算力）：`skill-router`, `tokless`, `gflow`, `colab`
 
 ---
 
@@ -44,16 +42,14 @@ npx -y agy-kit install
 npx -y agy-kit install --profile standard --lang zh
 
 # 或只装自己想要的几个模块
-npx -y agy-kit install --modules gflow,colab --lang zh
+npx -y agy-kit install --modules gflow --lang zh
 npx -y agy-kit install --modules skill-router,ui-zh-capsule,usage-dashboard --lang zh
 
 # 预览安装步骤（不改任何文件）
 npx -y agy-kit install --profile full --dry-run
 ```
 
-> 提示：
-> - `gflow`：已部署时自动保留 `~/.gemini/config/mcp_config.json` 原有配置不覆盖；首次使用执行 `gflow auth login --browser chrome`。
-> - `colab`：`macOS / Linux` 自动通过 `uv` 安装，首次执行 `colab usage` 即可触发 OAuth2 登录（免 GCP 项目）；`Windows` 若已装 `colab.exe` 会自动识别，否则同步 `colab-operator` 技能并提示 WSL2 安装方式。
+> 提示：`gflow` 已部署时会自动保留 `~/.gemini/config/mcp_config.json` 原有配置不覆盖；首次使用执行 `gflow auth login --browser chrome`。
 
 ### 日常管理命令
 
