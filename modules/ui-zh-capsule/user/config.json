@@ -4,7 +4,7 @@
   "preset": "native",
   "darkPreset": "onyx",
   "installedLocale": "zh-CN",
-  "kitTheme": "win98",
+  "kitTheme": "native",
   "contextLimit": 256000,
   "modules": {
     "i18n": true,

@@ -227,7 +227,7 @@
       const saved = Storage.prototype.getItem.call(localStorage, KIT_THEME_STORAGE_KEY);
       if (saved === 'win98' || saved === 'native') return saved;
     } catch (e) {}
-    return 'win98';
+    return 'native';
   }
 
   function resolveCssVarHex6(propName, el, fallbackHex) {

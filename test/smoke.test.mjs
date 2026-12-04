@@ -122,7 +122,7 @@ test("ui-zh-capsule user overlay files exist and contain no personal info", () =
   }
   const cfg = JSON.parse(readFileSync(join(userDir, "config.json"), "utf8"));
   assert.equal(cfg.preset, "native");
-  assert.equal(cfg.kitTheme, "win98");
+  assert.equal(cfg.kitTheme, "native");
   assert.equal(cfg.modules?.tokenAnalytics, true);
   JSON.parse(readFileSync(join(userDir, "i18n.override.json"), "utf8"));
 
